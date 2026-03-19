@@ -1,4 +1,26 @@
+import { existsSync, readFileSync, writeFileSync } from 'fs'
+import { join } from 'pathe'
 import { spawnSync } from 'child_process'
+
+/**
+ * Merges dependencies and devDependencies into package.json without running install.
+ * Use this when you need all packages in place before postinstall runs (e.g. nuxt prepare
+ * requires @tailwindcss/vite from devDeps to load nuxt.config.ts).
+ */
+export function mergeDepsIntoPackageJson(
+  cwd: string,
+  deps: string[],
+  devDeps: string[],
+): void {
+  const pkgPath = join(cwd, 'package.json')
+  if (!existsSync(pkgPath)) {
+    throw new Error(`package.json not found in ${cwd}`)
+  }
+  const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8')) as Record<string, unknown>
+  pkg.dependencies = { ...(pkg.dependencies as Record<string, string>), ...Object.fromEntries(deps.map((d) => [d, 'latest'])) }
+  pkg.devDependencies = { ...(pkg.devDependencies as Record<string, string>), ...Object.fromEntries(devDeps.map((d) => [d, 'latest'])) }
+  writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf-8')
+}
 
 /**
  * Initializes a git repository and creates an initial commit.

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
-import { mkdtempSync, rmSync, writeFileSync } from 'fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { join } from 'pathe'
 import { tmpdir } from 'os'
-import { initGit, removeDeps } from '../src/utils/deps.js'
+import { initGit, mergeDepsIntoPackageJson, removeDeps } from '../src/utils/deps.js'
 
 let tempDir: string
 
@@ -11,7 +11,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  rmSync(tempDir, { recursive: true, force: true })
+  try {
+    if (tempDir && existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true })
+  } catch { /* best-effort cleanup */ }
 })
 
 describe('initGit', () => {
@@ -29,6 +31,35 @@ describe('initGit', () => {
       const { existsSync } = require('fs')
       expect(existsSync(join(tempDir, '.git'))).toBe(true)
     }
+  })
+})
+
+describe('mergeDepsIntoPackageJson', () => {
+  it('adds dependencies and devDependencies to package.json', () => {
+    writeFileSync(
+      join(tempDir, 'package.json'),
+      JSON.stringify({ name: 'test', scripts: {} }),
+      'utf-8',
+    )
+    mergeDepsIntoPackageJson(tempDir, ['nuxt', 'pinia'], ['tailwindcss', '@types/node'])
+    const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf-8'))
+    expect(pkg.dependencies).toEqual({ nuxt: 'latest', pinia: 'latest' })
+    expect(pkg.devDependencies).toEqual({ tailwindcss: 'latest', '@types/node': 'latest' })
+  })
+
+  it('merges with existing dependencies', () => {
+    writeFileSync(
+      join(tempDir, 'package.json'),
+      JSON.stringify({ name: 'test', dependencies: { existing: '1.0.0' } }),
+      'utf-8',
+    )
+    mergeDepsIntoPackageJson(tempDir, ['nuxt'], [])
+    const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf-8'))
+    expect(pkg.dependencies).toEqual({ existing: '1.0.0', nuxt: 'latest' })
+  })
+
+  it('throws when package.json does not exist', () => {
+    expect(() => mergeDepsIntoPackageJson(tempDir, ['nuxt'], [])).toThrow('package.json not found')
   })
 })
 
