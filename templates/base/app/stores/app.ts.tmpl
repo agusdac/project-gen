@@ -1,0 +1,11 @@
+import { defineStore } from 'pinia'
+
+export const useAppStore = defineStore('app', () => {
+  const initialized = ref(false)
+
+  function init() {
+    initialized.value = true
+  }
+
+  return { initialized, init }
+})

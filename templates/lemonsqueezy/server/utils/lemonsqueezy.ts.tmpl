@@ -1,0 +1,17 @@
+import { createClient } from '@lemonsqueezy/lemonsqueezy.js'
+
+const apiKey = process.env.LEMONSQUEEZY_API_KEY
+const storeId = process.env.LEMONSQUEEZY_STORE_ID
+
+let client: ReturnType<typeof createClient> | null = null
+
+export function getLemonSqueezy() {
+  if (!apiKey) throw new Error('LEMONSQUEEZY_API_KEY is not set')
+  if (!client) client = createClient(apiKey)
+  return client
+}
+
+export function getStoreId(): string {
+  if (!storeId) throw new Error('LEMONSQUEEZY_STORE_ID is not set')
+  return storeId
+}

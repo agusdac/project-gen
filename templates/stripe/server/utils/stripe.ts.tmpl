@@ -1,0 +1,11 @@
+import Stripe from 'stripe'
+
+const secretKey = process.env.STRIPE_SECRET_KEY
+
+let stripe: Stripe | null = null
+
+export function getStripe(): Stripe {
+  if (!secretKey) throw new Error('STRIPE_SECRET_KEY is not set')
+  if (!stripe) stripe = new Stripe(secretKey, { apiVersion: '2025-04-28.basil' })
+  return stripe
+}

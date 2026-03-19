@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  /* Page and surfaces */
+  --color-page: #0a0a0f;
+  --color-card: rgba(255, 255, 255, 0.05);
+  /* Borders */
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-muted: rgba(255, 255, 255, 0.06);
+  /* Text */
+  --color-text: #ffffff;
+  --color-text-muted: #a1a1aa;
+  /* Primary (buttons, links) */
+  --color-primary: #f43f5e;
+  --color-primary-hover: #fb7185;
+  /* Radius */
+  --radius-card: 1rem;
+  --radius-button: 0.75rem;
+}
+
+[data-theme="light"] {
+  --color-page: #f4f4f5;
+  --color-card: rgba(0, 0, 0, 0.03);
+  --color-border: rgba(0, 0, 0, 0.1);
+  --color-border-muted: rgba(0, 0, 0, 0.15);
+  --color-text: #18181b;
+  --color-text-muted: #71717a;
+  --color-primary: #e11d48;
+  --color-primary-hover: #be123c;
+}

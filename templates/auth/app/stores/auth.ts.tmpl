@@ -1,0 +1,27 @@
+import { defineStore } from 'pinia'
+
+interface AuthUser {
+  id: string
+  email: string
+  name?: string | null
+}
+
+export const useAuthStore = defineStore('auth', () => {
+  const user = ref<AuthUser | null>(null)
+  const isLoggedIn = computed(() => user.value !== null)
+
+  async function fetchUser() {
+    try {
+      user.value = await $fetch<AuthUser>('/api/auth/me')
+    } catch {
+      user.value = null
+    }
+  }
+
+  async function logout() {
+    await $fetch('/api/auth/logout', { method: 'POST' })
+    user.value = null
+  }
+
+  return { user: readonly(user), isLoggedIn, fetchUser, logout }
+})

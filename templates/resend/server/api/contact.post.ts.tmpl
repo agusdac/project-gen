@@ -1,0 +1,17 @@
+import { sendEmail } from '../utils/email.js'
+
+export default defineEventHandler(async (event) => {
+  const { email, message } = await readBody<{ email: string; message: string }>(event)
+
+  if (!email || !message) {
+    throw createError({ statusCode: 400, message: 'email and message are required' })
+  }
+
+  await sendEmail(
+    process.env.EMAIL_FROM!,
+    `Contact from ${email}`,
+    `<p>${message}</p>`,
+  )
+
+  return { ok: true }
+})

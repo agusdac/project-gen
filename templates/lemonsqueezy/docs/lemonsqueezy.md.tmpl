@@ -1,0 +1,43 @@
+# Lemon Squeezy (Payments)
+
+This project includes Lemon Squeezy for accepting payments and subscriptions.
+
+## What It Gives You
+
+- **API client** — `server/utils/lemonsqueezy.ts` exports `getLemonSqueezy()` and `getStoreId()` for server-side API calls.
+- **Webhook handler** — `POST /api/webhooks/lemonsqueezy` verifies signatures and parses events. Extend the switch in that file to handle `order_created`, `subscription_created`, `subscription_cancelled`, etc.
+- **Checkout links** — Create checkout sessions via the Lemon Squeezy API and redirect users to the returned `checkout_url`. Optionally use the Lemon.js overlay on your own pages.
+
+## Setup
+
+1. Create a [Lemon Squeezy](https://lemonsqueezy.com) account and store.
+2. From Settings → API, copy your **API key** and **Store ID** into `.env`.
+3. In Settings → Webhooks, create a webhook with:
+   - **URL**: `https://yourdomain.com/api/webhooks/lemonsqueezy`
+   - **Signing secret**: a random string (store as `LEMONSQUEEZY_WEBHOOK_SECRET`)
+   - **Events**: select the ones you need (e.g. `order_created`, `subscription_created`, `subscription_cancelled`).
+
+## Usage
+
+### Server-side API
+
+```ts
+import { getLemonSqueezy, getStoreId } from '~/server/utils/lemonsqueezy'
+
+const lemon = getLemonSqueezy()
+const storeId = getStoreId()
+
+// Create a checkout
+const { data, error } = await lemon.url.createCheckout(storeId, 'variant-id', {
+  checkoutData: { custom: { user_id: 123 } },
+})
+```
+
+### Handling webhook events
+
+Edit `server/api/webhooks/lemonsqueezy.post.ts` to react to events — update your database, send emails, grant access, etc.
+
+## Resources
+
+- [Lemon Squeezy API](https://docs.lemonsqueezy.com/api)
+- [Webhook events](https://docs.lemonsqueezy.com/help/webhooks/event-types)

@@ -1,0 +1,43 @@
+import { createHmac, timingSafeEqual } from 'node:crypto'
+
+export default defineEventHandler(async (event) => {
+  const rawBody = await readRawBody(event)
+  const signature = getHeader(event, 'x-signature')
+  const secret = process.env.LEMONSQUEEZY_WEBHOOK_SECRET
+
+  if (!rawBody || !signature || !secret) {
+    throw createError({ statusCode: 400, message: 'Missing webhook data or config' })
+  }
+
+  const hmac = createHmac('sha256', secret)
+  const digest = Buffer.from(hmac.update(rawBody).digest('hex'), 'utf8')
+  const sigBuf = Buffer.from(signature, 'utf8')
+
+  if (digest.length !== sigBuf.length || !timingSafeEqual(digest, sigBuf)) {
+    throw createError({ statusCode: 401, message: 'Invalid signature' })
+  }
+
+  const payload = JSON.parse(rawBody) as {
+    meta?: { event_name?: string }
+    data?: unknown
+  }
+
+  const eventName = payload.meta?.event_name ?? 'unknown'
+
+  // Handle events — extend this switch for subscription_created, order_created, etc.
+  switch (eventName) {
+    case 'order_created':
+      // payload.data contains the order
+      break
+    case 'subscription_created':
+    case 'subscription_updated':
+    case 'subscription_cancelled':
+      // payload.data contains the subscription
+      break
+    default:
+      // Log or ignore unknown events
+      break
+  }
+
+  return { ok: true }
+})

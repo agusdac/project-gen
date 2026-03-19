@@ -1,0 +1,40 @@
+# PWA (Progressive Web App)
+
+This project uses `@vite-pwa/nuxt` for Progressive Web App support.
+
+## What It Gives You
+
+- **Offline support** — A service worker caches your app shell (JS, CSS, HTML). Pages load from cache when offline.
+- **Install prompt** — Users can "Add to Home Screen" on mobile or install via the browser toolbar on desktop.
+- **Standalone mode** — When installed, the app runs in its own window without browser chrome, like a native app.
+- **Auto-update** — The default `registerType: 'autoUpdate'` means the service worker updates in the background and activates on next page load.
+
+## How to Use
+
+### Icons
+
+Place your app icons in `public/` (e.g. `public/icon-192.png`, `public/icon-512.png`) and add them to the manifest in `nuxt.config.ts`:
+
+```ts
+pwa: {
+  manifest: {
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+  },
+},
+```
+
+### Customize Manifest
+
+Edit the `pwa.manifest` block in `nuxt.config.ts` to set `name`, `short_name`, `description`, `theme_color`, `background_color`, `display` (e.g. `'standalone'`), and `start_url`.
+
+### Workbox Options
+
+Adjust `pwa.workbox` to control what gets cached:
+- `globPatterns` — which files to precache
+- `navigateFallback` — SPA fallback for navigation
+- `runtimeCaching` — custom cache strategies for API or external assets
+
+See [Vite PWA docs](https://vite-pwa-org.netlify.app/) for full options.

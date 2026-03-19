@@ -1,0 +1,21 @@
+async function loadLocaleMessages() {
+  const messages: Record<string, Record<string, unknown>> = {}
+  const localeFiles = import.meta.glob('./lang/*.ts')
+
+  for (const [key, loader] of Object.entries(localeFiles)) {
+    const locale = key.replace('./lang/', '').replace('.ts', '')
+    const content = await loader() as { default: Record<string, unknown> }
+    messages[locale] = content.default
+  }
+
+  return messages
+}
+
+export default defineI18nConfig(async () => {
+  const messages = await loadLocaleMessages()
+  return {
+    legacy: false,
+    locale: '{{defaultLocale}}',
+    messages,
+  }
+})

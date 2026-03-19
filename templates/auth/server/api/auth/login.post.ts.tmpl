@@ -1,0 +1,23 @@
+import { eq } from 'drizzle-orm'
+import { db } from '../../db/client.js'
+import { users } from '../../db/schema/index.js'
+import { createSession, setSessionCookie, verifyPassword } from '../../utils/auth.js'
+
+export default defineEventHandler(async (event) => {
+  const { email, password } = await readBody<{ email: string; password: string }>(event)
+
+  if (!email || !password) {
+    throw createError({ statusCode: 400, message: 'Email and password are required' })
+  }
+
+  const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1)
+
+  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    throw createError({ statusCode: 401, message: 'Invalid credentials' })
+  }
+
+  const token = await createSession(user.id)
+  setSessionCookie(event, token)
+
+  return { id: user.id, email: user.email, name: user.name }
+})

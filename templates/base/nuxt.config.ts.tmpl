@@ -1,0 +1,32 @@
+import tailwindcss from "@tailwindcss/vite";
+
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  compatibilityDate: "2025-07-15",
+
+  future: {
+    compatibilityVersion: 4,
+  },
+
+  modules: [
+    '@pinia/nuxt',
+    // GEN_MODULES_PLACEHOLDER
+  ],
+
+  css: ['./app/assets/css/main.css'],
+
+  vite: {
+    plugins: [
+      tailwindcss(),
+    ],
+  },
+
+  // GEN_CONFIG_PLACEHOLDER
+
+  typescript: {
+    strict: true,
+    typeCheck: true,
+  },
+
+  devtools: { enabled: true },
+})

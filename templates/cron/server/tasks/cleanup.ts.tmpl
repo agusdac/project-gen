@@ -1,0 +1,19 @@
+/**
+ * Example scheduled task — runs on cron schedule (see nitro.scheduledTasks in nuxt.config).
+ * Add your cleanup logic here (expired sessions, old logs, etc.).
+ */
+export default defineTask({
+  meta: {
+    name: 'cleanup',
+    description: 'Example cleanup task (customize for your needs)',
+  },
+  async run({ payload }) {
+    const scheduledTime = payload?.scheduledTime as number | undefined
+    console.log('[cleanup] Running at', scheduledTime ? new Date(scheduledTime).toISOString() : 'manual')
+    // Add your cleanup logic here, e.g.:
+    // - Delete expired sessions
+    // - Prune old audit logs
+    // - Send digest emails
+    return { result: 'ok' }
+  },
+})

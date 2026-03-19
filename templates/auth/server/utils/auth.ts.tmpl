@@ -1,0 +1,73 @@
+import { eq } from 'drizzle-orm'
+import { db } from '../db/client.js'
+import { sessions, users } from '../db/schema/index.js'
+import type { H3Event } from 'h3'
+
+const SESSION_COOKIE = 'session_token'
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
+
+/**
+ * Slide the session expiry forward when less than half the TTL remains.
+ * This avoids a DB write on every request while keeping active users logged in.
+ */
+const REFRESH_THRESHOLD_MS = SESSION_TTL_MS / 2
+
+export async function hashPassword(password: string): Promise<string> {
+  return Bun.password.hash(password)
+}
+
+export async function verifyPassword(password: string, hash: string): Promise<boolean> {
+  return Bun.password.verify(password, hash)
+}
+
+export function generateToken(): string {
+  return crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '')
+}
+
+export async function createSession(userId: number): Promise<string> {
+  const token = generateToken()
+  const expiresAt = new Date(Date.now() + SESSION_TTL_MS)
+  await db.insert(sessions).values({ userId, token, expiresAt })
+  return token
+}
+
+export async function getSessionUser(event: H3Event) {
+  const token = getCookie(event, SESSION_COOKIE)
+  if (!token) return null
+
+  const [row] = await db
+    .select({ user: users, session: sessions })
+    .from(sessions)
+    .innerJoin(users, eq(sessions.userId, users.id))
+    .where(eq(sessions.token, token))
+    .limit(1)
+
+  if (!row) return null
+
+  if (row.session.expiresAt < new Date()) {
+    await db.delete(sessions).where(eq(sessions.token, token))
+    return null
+  }
+
+  // Slide the expiry forward if less than half the TTL remains
+  if (row.session.expiresAt.getTime() - Date.now() < REFRESH_THRESHOLD_MS) {
+    const newExpiry = new Date(Date.now() + SESSION_TTL_MS)
+    await db.update(sessions).set({ expiresAt: newExpiry }).where(eq(sessions.token, token))
+  }
+
+  return row.user
+}
+
+export function setSessionCookie(event: H3Event, token: string): void {
+  setCookie(event, SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: SESSION_TTL_MS / 1000,
+    path: '/',
+  })
+}
+
+export function clearSessionCookie(event: H3Event): void {
+  deleteCookie(event, SESSION_COOKIE)
+}

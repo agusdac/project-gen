@@ -1,0 +1,47 @@
+# @nuxtjs/seo
+
+Technical SEO toolkit for Nuxt. Adds sitemap, robots.txt, Schema.org JSON-LD, and Open Graph images.
+
+## What it gives you
+
+- **Sitemap** — Auto-generated `/sitemap.xml` from your app routes. Search engines use this to discover and index pages.
+- **Robots.txt** — Auto-generated `/robots.txt` with sensible defaults. Blocks non-production from indexing; supports AI crawler rules.
+- **Schema.org JSON-LD** — Structured data for articles, products, organizations. Helps search engines understand your content.
+- **OG Images** — Dynamic Open Graph / Twitter card images for social sharing.
+- **Site config** — Central `site.url` and `site.name` used across all SEO modules.
+
+## How to use
+
+### 1. Set your site URL
+
+In `.env`:
+
+```
+NUXT_PUBLIC_SITE_URL=https://yourdomain.com
+```
+
+This is required for sitemap links and OG URLs. In development, a placeholder is used.
+
+### 2. Per-page SEO
+
+Use `useSeoMeta()` in pages or layouts:
+
+```ts
+useSeoMeta({
+  title: 'Page Title',
+  description: 'Page description for search results',
+  ogImage: '/og-image.png',
+})
+```
+
+### 3. Sitemap
+
+The sitemap is built automatically from your routes. For dynamic routes (e.g. blog posts), add them via the module's `sitemap` hooks or use `@nuxtjs/sitemap` options in `nuxt.config.ts`.
+
+### 4. Robots
+
+By default, production is allowed, development is disallowed. Customize via the `robots` block in `nuxt.config.ts` if needed.
+
+## Docs
+
+- [Nuxt SEO](https://nuxtseo.com/)

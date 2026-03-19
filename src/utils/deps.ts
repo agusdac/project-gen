@@ -1,0 +1,47 @@
+import { spawnSync } from 'child_process'
+
+/**
+ * Initializes a git repository and creates an initial commit.
+ * Returns true on success, false if git is not available or the command fails.
+ */
+export function initGit(cwd: string): boolean {
+  const init = spawnSync('git', ['init'], { cwd, stdio: 'pipe' })
+  if (init.status !== 0) return false
+
+  spawnSync('git', ['add', '.'], { cwd, stdio: 'pipe' })
+  const commit = spawnSync('git', ['commit', '-m', 'Initial commit'], {
+    cwd,
+    stdio: 'pipe',
+  })
+  return commit.status === 0
+}
+
+/**
+ * Runs `bun add` inside the given directory.
+ * Falls back gracefully if bun is not on PATH (should not happen in normal use).
+ */
+export function addDeps(cwd: string, packages: string[], dev = false): void {
+  if (packages.length === 0) return
+  const args = ['add', dev ? '-d' : '', ...packages].filter(Boolean)
+  const result = spawnSync('bun', args, { cwd, stdio: 'inherit' })
+  if (result.status !== 0) {
+    throw new Error(`bun add failed for: ${packages.join(', ')}`)
+  }
+}
+
+export function installDeps(cwd: string): void {
+  const result = spawnSync('bun', ['install'], { cwd, stdio: 'inherit' })
+  if (result.status !== 0) {
+    throw new Error('bun install failed')
+  }
+}
+
+/**
+ * Runs `bun remove` inside the given directory.
+ * Returns true on success, false if bun is not available or the command fails.
+ */
+export function removeDeps(cwd: string, packages: string[]): boolean {
+  if (packages.length === 0) return true
+  const result = spawnSync('bun', ['remove', ...packages], { cwd, stdio: 'inherit' })
+  return result.status === 0
+}

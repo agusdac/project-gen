@@ -1,0 +1,27 @@
+import { PutObjectCommand } from '@aws-sdk/client-s3'
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import { getR2Client, R2_BUCKET } from '../utils/r2.js'
+
+export default defineEventHandler(async (event) => {
+  const { filename, contentType } = await readBody<{
+    filename: string
+    contentType: string
+  }>(event)
+
+  if (!filename || !contentType) {
+    throw createError({ statusCode: 400, message: 'filename and contentType are required' })
+  }
+
+  const key = `uploads/${Date.now()}-${filename}`
+  const client = getR2Client()
+
+  const command = new PutObjectCommand({
+    Bucket: R2_BUCKET,
+    Key: key,
+    ContentType: contentType,
+  })
+
+  const url = await getSignedUrl(client, command, { expiresIn: 3600 })
+
+  return { url, key }
+})

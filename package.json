@@ -1,0 +1,33 @@
+{
+  "name": "project-gen",
+  "version": "0.1.0",
+  "description": "CLI to scaffold Nuxt 4 projects with modular templates",
+  "type": "module",
+  "bin": {
+    "project-gen": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "bun src/index.ts",
+    "dev": "bun --watch src/index.ts",
+    "build": "bun build src/index.ts --compile --outfile dist/project-gen",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["nuxt", "cli", "scaffold", "template", "bun"],
+  "license": "MIT",
+  "files": ["src", "templates"],
+  "engines": {
+    "bun": ">=1.0.0"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.1.0",
+    "citty": "^0.2.0",
+    "pathe": "^2.0.0",
+    "picocolors": "^1.0.0"
+  },
+  "devDependencies": {
+    "bun-types": "^1.1.0",
+    "typescript": "^5.0.0"
+  }
+}

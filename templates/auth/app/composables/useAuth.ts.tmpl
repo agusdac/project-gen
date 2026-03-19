@@ -1,0 +1,41 @@
+interface AuthUser {
+  id: number
+  email: string
+  name?: string | null
+}
+
+export function useAuth() {
+  const user = useState<AuthUser | null>('auth.user', () => null)
+
+  async function fetchUser() {
+    try {
+      user.value = await $fetch<AuthUser>('/api/auth/me')
+    } catch {
+      user.value = null
+    }
+  }
+
+  async function login(email: string, password: string) {
+    user.value = await $fetch<AuthUser>('/api/auth/login', {
+      method: 'POST',
+      body: { email, password },
+    })
+  }
+
+  async function register(email: string, password: string, name?: string) {
+    user.value = await $fetch<AuthUser>('/api/auth/register', {
+      method: 'POST',
+      body: { email, password, name },
+    })
+  }
+
+  async function logout() {
+    await $fetch('/api/auth/logout', { method: 'POST' })
+    user.value = null
+    await navigateTo('/')
+  }
+
+  const isLoggedIn = computed(() => user.value !== null)
+
+  return { user: readonly(user), isLoggedIn, fetchUser, login, register, logout }
+}

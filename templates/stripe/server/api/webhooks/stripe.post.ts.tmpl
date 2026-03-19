@@ -1,0 +1,46 @@
+import Stripe from 'stripe'
+import { getStripe } from '../../utils/stripe.js'
+
+export default defineEventHandler(async (event) => {
+  const rawBody = await readRawBody(event)
+  const signature = getHeader(event, 'stripe-signature')
+  const secret = process.env.STRIPE_WEBHOOK_SECRET
+
+  if (!rawBody || !signature || !secret) {
+    throw createError({ statusCode: 400, message: 'Missing webhook data or config' })
+  }
+
+  let stripeEvent: Stripe.Event
+  try {
+    const stripe = getStripe()
+    stripeEvent = stripe.webhooks.constructEvent(rawBody, signature, secret)
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Invalid signature'
+    throw createError({ statusCode: 400, message })
+  }
+
+  switch (stripeEvent.type) {
+    case 'checkout.session.completed': {
+      const session = stripeEvent.data.object as Stripe.Checkout.Session
+      // Handle successful checkout — create order, grant access, etc.
+      break
+    }
+    case 'customer.subscription.created':
+    case 'customer.subscription.updated':
+    case 'customer.subscription.deleted': {
+      const subscription = stripeEvent.data.object as Stripe.Subscription
+      // Handle subscription lifecycle
+      break
+    }
+    case 'invoice.paid':
+    case 'invoice.payment_failed': {
+      const invoice = stripeEvent.data.object as Stripe.Invoice
+      // Handle invoice events
+      break
+    }
+    default:
+      break
+  }
+
+  return { received: true }
+})
