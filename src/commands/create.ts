@@ -12,7 +12,7 @@ import {
 import { existsSync } from 'fs'
 import { basename, join, resolve } from 'pathe'
 import pc from 'picocolors'
-import { installDeps, initGit } from '../utils/deps.js'
+import { initGit, installDeps, mergeDepsIntoPackageJson } from '../utils/deps.js'
 import { copyEnvExample, copyTemplateDir, ensureDir } from '../utils/files.js'
 import { getTemplatesRoot } from '../utils/files.js'
 import { version as cliVersion } from '../../package.json'
@@ -283,6 +283,9 @@ export async function runCreate(projectNameArg?: string, opts: CreateOptions = {
   s.message('Installing dependencies...')
 
   try {
+    const allDeps = [...new Set(modules.flatMap((m) => m.deps ?? []))]
+    const allDevDeps = [...new Set([...modules.flatMap((m) => m.devDeps ?? []), '@types/node'])]
+    mergeDepsIntoPackageJson(targetDir, allDeps, allDevDeps)
     installDeps(targetDir)
   } catch {
     s.stop(pc.yellow('Could not run bun install automatically — run it manually.'))
