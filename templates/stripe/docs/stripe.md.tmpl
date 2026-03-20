@@ -1,0 +1,57 @@
+# Stripe (payments)
+
+The scaffold adds a **server-side Stripe client** and a **webhook route** that verifies Stripe signatures and dispatches common event types. You extend the `switch` to persist orders, unlock features, or sync subscriptions.
+
+## What the scaffold gives you
+
+| Piece | Purpose |
+|--------|--------|
+| [`server/utils/stripe.ts`](../server/utils/stripe.ts) | `getStripe()` — lazy singleton using **`STRIPE_SECRET_KEY`**. API version is pinned in code (`2025-04-28.basil`); upgrade intentionally when you bump the `stripe` package. |
+| [`server/api/webhooks/stripe.post.ts`](../server/api/webhooks/stripe.post.ts) | **`POST /api/webhooks/stripe`** — reads **raw body**, validates **`stripe-signature`** with **`STRIPE_WEBHOOK_SECRET`**, then handles `checkout.session.completed`, subscription, and invoice events (stubs to fill in). |
+
+## Environment variables
+
+| Variable | Required | Description |
+|----------|-----------|---------------|
+| `STRIPE_SECRET_KEY` | Yes | Secret key (`sk_live_…` / `sk_test_…`). Never expose to the client. |
+| `STRIPE_WEBHOOK_SECRET` | Yes | Signing secret from the webhook endpoint (`whsec_…`). |
+
+See `.env.example` for placeholders.
+
+## Stripe Dashboard setup
+
+### API keys
+
+**Developers → API keys** — copy the **Secret key** into `STRIPE_SECRET_KEY`. Use **test mode** while developing.
+
+### Webhook endpoint
+
+1. **Developers → Webhooks → Add endpoint**
+2. **Endpoint URL**: `https://<your-production-domain>/api/webhooks/stripe`  
+   For local testing, use the [Stripe CLI](https://docs.stripe.com/stripe-cli) (`stripe listen --forward-to localhost:3000/api/webhooks/stripe`) and put the printed **`whsec_…`** into `.env` as `STRIPE_WEBHOOK_SECRET`.
+3. **Events to send** — at minimum choose what you handle in the webhook file, for example:
+   - `checkout.session.completed`
+   - `customer.subscription.created` / `updated` / `deleted`
+   - `invoice.paid` / `invoice.payment_failed`
+4. After creating the endpoint, reveal **Signing secret** → `STRIPE_WEBHOOK_SECRET`.
+
+### Why raw body matters
+
+Stripe signs the **exact raw request body**. The handler uses `readRawBody(event)` and `stripe.webhooks.constructEvent(...)`. Do not parse JSON before verification in middleware in a way that changes the body, or signature checks will fail.
+
+## Using Stripe in your app
+
+- **Checkout / Payment Links / Elements** — create sessions or intents using `getStripe()` in server routes or server middleware, then redirect or return a `client_secret` as your flow requires. The scaffold does not add UI; it only centralizes the client and webhook skeleton.
+- **Webhooks** — implement your business logic inside the `switch` in [`stripe.post.ts`](../server/api/webhooks/stripe.post.ts) (orders, entitlements, emails, etc.). Return `{ received: true }` so Stripe marks delivery successful.
+
+## Security
+
+- Keep **`STRIPE_SECRET_KEY`** and **`STRIPE_WEBHOOK_SECRET`** server-only (`.env`, not `NUXT_PUBLIC_*`).
+- Reject requests without a valid signature (the template already does).
+- Use **idempotency** for side effects (Stripe can retry webhooks).
+
+## Further reading
+
+- [Stripe webhooks](https://docs.stripe.com/webhooks)
+- [Checkout](https://docs.stripe.com/payments/checkout)
+- [Testing webhooks locally](https://docs.stripe.com/stripe-cli/webhooks)

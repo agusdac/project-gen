@@ -1,0 +1,34 @@
+<script setup lang="ts">
+import type { NavigationMenuItem } from '@nuxt/ui'
+
+const navItems: NavigationMenuItem[] = [
+  { label: 'Features', to: '#features', icon: 'i-lucide-sparkles' },
+  { label: 'Get started', to: '#cta', icon: 'i-lucide-arrow-right' },
+]
+</script>
+
+<template>
+  <div class="min-h-svh flex flex-col">
+    <!-- project-gen:layout-landing-shell -->
+    <UHeader title="{{projectName}}" to="/">
+      <UNavigationMenu :items="navItems" class="hidden md:flex" />
+      <template #body>
+        <UNavigationMenu
+          :items="navItems"
+          orientation="vertical"
+          class="-mx-2.5"
+        />
+      </template>
+    </UHeader>
+    <UMain class="flex-1">
+      <slot />
+    </UMain>
+    <footer class="border-t border-default py-6 sm:py-8 mt-auto">
+      <UContainer>
+        <p class="text-center text-muted text-xs sm:text-sm px-2">
+          © {{year}} {{projectName}}
+        </p>
+      </UContainer>
+    </footer>
+  </div>
+</template>

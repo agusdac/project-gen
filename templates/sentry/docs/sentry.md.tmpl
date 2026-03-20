@@ -1,0 +1,67 @@
+# Sentry (error monitoring)
+
+[Sentry](https://sentry.io) collects **errors** and (with configuration) **performance** data from your Nuxt app. The scaffold uses the official **`@sentry/nuxt`** module plus small **client** and **server** init files.
+
+## What the scaffold gives you
+
+| Piece | Purpose |
+|--------|--------|
+| **`@sentry/nuxt/module`** (in `nuxt.config.ts`) | Integrates Sentry with Nuxt build and runtime. |
+| `sentry: { dsn: process.env.SENTRY_DSN }` | Server-side config reads DSN from the environment at build/runtime (see generated `nuxt.config.ts`). |
+| [`sentry.client.config.ts`](../sentry.client.config.ts) | Client SDK `Sentry.init` — uses **`import.meta.env.SENTRY_DSN`**. |
+| [`sentry.server.config.ts`](../sentry.server.config.ts) | Server SDK `Sentry.init` — uses **`process.env.SENTRY_DSN`**. |
+
+`tracesSampleRate` is set to **`1.0`** in both files (100% transactions). Lower this in production if volume or cost is a concern.
+
+## Environment variables
+
+| Variable | Required | Description |
+|----------|-----------|---------------|
+| `SENTRY_DSN` | Yes* | DSN from **Project Settings → Client Keys (DSN)**. |
+| `SENTRY_AUTH_TOKEN` | No | Used for **source map uploads** and some CLI flows; optional for basic error capture. |
+
+\*Required for reporting; without DSN, init may no-op or log warnings depending on version.
+
+### Nuxt and the DSN on the client
+
+Nuxt only exposes env vars to the **client** bundle when they are prefixed with **`NUXT_PUBLIC_`** or forwarded via **`runtimeConfig.public`**. The scaffold’s **client** file references `import.meta.env.SENTRY_DSN`. If client-side error reporting does not appear in Sentry:
+
+1. Prefer **`NUXT_PUBLIC_SENTRY_DSN`** for the **same** DSN value **or**
+2. Align with [@sentry/nuxt](https://docs.sentry.io/platforms/javascript/guides/nuxt/) for your package version (the module may inject DSN from `nuxt.config.ts` into client config).
+
+`nuxt.config.ts` already passes `dsn: process.env.SENTRY_DSN` into the `sentry` key — confirm in the Sentry Nuxt docs whether that alone supplies the client DSN for your version; if not, duplicate the value as `NUXT_PUBLIC_SENTRY_DSN` in `.env` and update `sentry.client.config.ts` if needed.
+
+### Server
+
+`process.env.SENTRY_DSN` is available in Nitro/server handlers when `.env` is loaded. Set the same DSN in deployment secrets.
+
+## Sentry project setup
+
+1. Create a project in Sentry (platform **Nuxt** or **JavaScript**).
+2. Copy the **DSN** into `.env` as `SENTRY_DSN`.
+3. Deploy your app; trigger a test error:
+
+   ```ts
+   throw new Error('Sentry test')
+   ```
+
+4. Confirm the issue appears in Sentry within a minute.
+
+## Source maps (optional)
+
+For readable stack traces in production, enable source map upload. That usually involves:
+
+- **`SENTRY_AUTH_TOKEN`** — create an **Auth Token** in Sentry (Org → Settings → Auth Tokens) with **`project:releases`** (and related) scopes.
+- Configuring **`sentry`** options in `nuxt.config.ts` (org, project, auth token) per current `@sentry/nuxt` docs.
+
+The scaffold only adds `SENTRY_AUTH_TOKEN=` to `.env.example` as a placeholder.
+
+## Sampling and PII
+
+- Reduce **`tracesSampleRate`** (e.g. `0.1`) in production if needed.
+- Review **beforeSend** / data scrubbing for PII compliance.
+
+## Further reading
+
+- [Sentry for Nuxt](https://docs.sentry.io/platforms/javascript/guides/nuxt/)
+- [Configuration options](https://docs.sentry.io/platforms/javascript/configuration/options/)

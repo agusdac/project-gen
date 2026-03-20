@@ -1,6 +1,26 @@
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'pathe'
 import { spawnSync } from 'child_process'
+import { SCAFFOLD_PACKAGE_VERSIONS } from './package-versions.js'
+
+function resolvePackageRange(name: string): string {
+  const pinned = SCAFFOLD_PACKAGE_VERSIONS[name]
+  if (pinned) return pinned
+  const result = spawnSync('npm', ['view', name, 'version'], {
+    encoding: 'utf-8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  })
+  const v = result.stdout?.trim()
+  if (result.status === 0 && v && /^\d+\.\d+\.\d+/.test(v)) {
+    const [major, minor] = v.split('.')
+    return `^${major}.${minor}.0`
+  }
+  console.warn(
+    `[project-gen] No pinned version for "${name}" and npm version lookup failed (network or npm unavailable). ` +
+      `Using "^1.0.0" — this may be wrong. Pin a version in src/utils/package-versions.ts or ensure npm is available.`,
+  )
+  return '^1.0.0'
+}
 
 /**
  * Merges dependencies and devDependencies into package.json without running install.
@@ -17,8 +37,16 @@ export function mergeDepsIntoPackageJson(
     throw new Error(`package.json not found in ${cwd}`)
   }
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8')) as Record<string, unknown>
-  pkg.dependencies = { ...(pkg.dependencies as Record<string, string>), ...Object.fromEntries(deps.map((d) => [d, 'latest'])) }
-  pkg.devDependencies = { ...(pkg.devDependencies as Record<string, string>), ...Object.fromEntries(devDeps.map((d) => [d, 'latest'])) }
+  const depNames = new Set(deps)
+  const devOnly = devDeps.filter((d) => !depNames.has(d))
+  pkg.dependencies = {
+    ...(pkg.dependencies as Record<string, string>),
+    ...Object.fromEntries(deps.map((d) => [d, resolvePackageRange(d)])),
+  }
+  pkg.devDependencies = {
+    ...(pkg.devDependencies as Record<string, string>),
+    ...Object.fromEntries(devOnly.map((d) => [d, resolvePackageRange(d)])),
+  }
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf-8')
 }
 

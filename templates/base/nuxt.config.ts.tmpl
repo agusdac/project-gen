@@ -19,13 +19,25 @@ export default defineNuxtConfig({
     plugins: [
       tailwindcss(),
     ],
+    // Pre-bundle Vue DevTools (pulled in by Nuxt DevTools) so Vite does not rediscover
+    // them on first dev request and trigger a full-page reload. See vite.dev dep-pre-bundling.
+    optimizeDeps: {
+      include: ['@vue/devtools-core', '@vue/devtools-kit'],
+    },
   },
 
   // GEN_CONFIG_PLACEHOLDER
 
   typescript: {
     strict: true,
-    typeCheck: true,
+    // Vite dev/build uses vite-plugin-checker here; without vue-tsc installed it errors.
+    // Run `bun run typecheck` (or enable this after adding vue-tsc) for CI/local checks.
+    typeCheck: false,
+    tsConfig: {
+      compilerOptions: {
+        types: ['bun-types'],
+      },
+    },
   },
 
   devtools: { enabled: true },

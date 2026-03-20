@@ -1,20 +1,21 @@
-import { join } from 'pathe'
 import type { Module, ProjectContext } from '../types.js'
-import { copyTemplateDir, getTemplatesRoot } from '../../utils/files.js'
+import { copyTemplateDir } from '../../utils/files.js'
+import { getLayoutTemplatesPath } from '../../utils/layout-variants.js'
 
 export const layoutAuthModule: Module = {
   id: 'layout-auth',
   name: 'Auth pages',
-  description: 'Login, register, and forgot-password pages (requires auth module)',
+  description:
+    'Login, register, forgot/reset-password, and logout with auth layout (Nuxt UI when @nuxt/ui is enabled; requires auth + password-reset)',
   category: 'UI',
   layoutOnly: true,
-  requires: ['auth'],
+  requires: ['auth', 'password-reset'],
   deps: [],
   devDeps: [],
-  nextSteps: 'Auth pages added. Use useAuth() in your app; protect routes with auth middleware.',
+  nextSteps:
+    'Auth pages are under app/pages with the auth layout. Configure Resend + .env (RESEND_API_KEY, EMAIL_FROM, NUXT_PUBLIC_APP_URL), run db:generate && db:migrate for password_reset_tokens, then use useAuth() and auth middleware as needed.',
 
   async apply(ctx: ProjectContext) {
-    const src = join(getTemplatesRoot(), 'layouts', 'auth')
-    copyTemplateDir(src, ctx.targetDir, ctx.variables)
+    copyTemplateDir(getLayoutTemplatesPath('auth', ctx), ctx.targetDir, ctx.variables)
   },
 }

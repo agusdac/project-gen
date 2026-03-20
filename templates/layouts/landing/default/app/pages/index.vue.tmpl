@@ -1,0 +1,54 @@
+<script setup lang="ts">
+definePageMeta({
+  layout: 'landing',
+})
+</script>
+
+<template>
+  <div>
+    <!-- project-gen:layout-landing -->
+    <section class="container mx-auto px-4 py-24 text-center">
+      <h2 class="text-4xl md:text-5xl font-bold text-text mb-6">
+        Build something amazing
+      </h2>
+      <p class="text-xl text-text-muted max-w-2xl mx-auto mb-10">
+        A modern starter template with Nuxt 4, Tailwind CSS, and everything you need to ship fast.
+      </p>
+      <a
+        href="#cta"
+        class="inline-block px-6 py-3 bg-primary text-white font-medium rounded-button hover:bg-primary-hover transition"
+      >
+        Get Started
+      </a>
+    </section>
+
+    <section id="features" class="container mx-auto px-4 py-20">
+      <h3 class="text-2xl font-bold text-text mb-12 text-center">Features</h3>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="p-6 rounded-card bg-card border border-border shadow-sm">
+          <h4 class="font-semibold text-text mb-2">Fast</h4>
+          <p class="text-text-muted">Built on Nuxt 4 and Vite for the best developer experience.</p>
+        </div>
+        <div class="p-6 rounded-card bg-card border border-border shadow-sm">
+          <h4 class="font-semibold text-text mb-2">Modern</h4>
+          <p class="text-text-muted">Tailwind CSS 4, TypeScript, and Pinia out of the box.</p>
+        </div>
+        <div class="p-6 rounded-card bg-card border border-border shadow-sm">
+          <h4 class="font-semibold text-text mb-2">Flexible</h4>
+          <p class="text-text-muted">Add modules as you need them with project-gen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="container mx-auto px-4 py-24 text-center bg-primary rounded-card mx-4 mb-24">
+      <h3 class="text-2xl font-bold text-white mb-4">Ready to get started?</h3>
+      <p class="text-white/80 mb-8 max-w-xl mx-auto">Run <code class="bg-card px-2 py-1 rounded-button">bun run dev</code> and start building.</p>
+      <a
+        href="/"
+        class="inline-block px-6 py-3 bg-card text-text font-medium rounded-button hover:bg-card/80 transition"
+      >
+        Go to app
+      </a>
+    </section>
+  </div>
+</template>

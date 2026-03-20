@@ -1,0 +1,125 @@
+  layout: {
+    language: {
+      switchLabel: 'Language',
+      choose: 'Choose language',
+    },
+    landing: {
+      nav: {
+        features: 'Features',
+        getStarted: 'Get started',
+      },
+      hero: {
+        title: 'Build something amazing',
+        description:
+          'A modern starter template with Nuxt 4, Tailwind CSS, and everything you need to ship fast.',
+        descriptionNuxt:
+          'A modern starter template with Nuxt 4, Nuxt UI, and everything you need to ship fast.',
+        cta: 'Get started',
+      },
+      features: {
+        heading: 'Features',
+        fast: {
+          title: 'Fast',
+          description: 'Built on Nuxt 4 and Vite for the best developer experience.',
+        },
+        modern: {
+          title: 'Modern',
+          description: 'Tailwind CSS 4, TypeScript, and Pinia out of the box.',
+          descriptionNuxt: 'Nuxt UI, Tailwind CSS 4, TypeScript, and Pinia out of the box.',
+        },
+        flexible: {
+          title: 'Flexible',
+          description: 'Add modules as you need them with project-gen.',
+        },
+      },
+      cta: {
+        title: 'Ready to get started?',
+        description: 'Run {cmd} and start building.',
+        cmdSnippet: 'bun run dev',
+        button: 'Go to app',
+      },
+      footer: '© {year} {project}',
+    },
+    auth: {
+      email: 'Email',
+      password: 'Password',
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
+      panel: {
+        welcome: 'Welcome!',
+        tagline:
+          'Ship faster with a focused workspace. Sign in and pick up where you left off.',
+      },
+      login: {
+        title: 'Sign in',
+        subtitle: 'Sign in to continue',
+        forgot: 'Forgot password?',
+        submit: 'Sign in',
+        submitting: 'Signing in...',
+        noAccount: "Don't have an account?",
+        signUp: 'Sign up',
+      },
+      register: {
+        title: 'Create account',
+        subtitle: 'Create an account to continue',
+        passwordHint: 'At least 8 characters',
+        submit: 'Sign up',
+        submitting: 'Creating account...',
+        hasAccount: 'Already have an account?',
+        signIn: 'Sign in',
+      },
+      forgot: {
+        title: 'Reset password',
+        description:
+          'Enter your email and we will send you a link to reset your password.',
+        success: 'Check your email for the reset link.',
+        errorGeneric: 'Something went wrong. Try again.',
+        submit: 'Send reset link',
+        submitting: 'Sending...',
+        backLogin: 'Back to sign in',
+      },
+      logout: {
+        message: 'Signing you out…',
+      },
+      reset: {
+        title: 'Set a new password',
+        description: 'Choose a strong password for your account.',
+        missingToken: 'This reset link is invalid or incomplete. Request a new link from the forgot-password page.',
+        newPassword: 'New password',
+        confirmPassword: 'Confirm password',
+        submit: 'Update password',
+        submitting: 'Updating…',
+        success: 'Your password was updated. You can sign in now.',
+        errorGeneric: 'Could not reset the password. The link may have expired.',
+        mismatch: 'Passwords do not match.',
+        requestNewLink: 'Request a new reset link',
+        successTitle: 'Password updated',
+      },
+    },
+    dashboard: {
+      sidebarTagline: 'Workspace',
+      nav: {
+        dashboard: 'Dashboard',
+        settings: 'Settings',
+      },
+      header: {
+        welcome: 'Welcome back',
+        signOut: 'Sign out',
+      },
+      home: {
+        title: 'Dashboard',
+        subtitle: 'A clean overview of your app — swap these cards for real data.',
+        overview: 'Overview',
+        overviewHint: 'Your dashboard placeholder. Add your content here.',
+        activity: 'Activity',
+        activityHint: 'Recent activity will appear here.',
+        quickActions: 'Quick actions',
+        quickActionsHint: 'Add quick action buttons here.',
+      },
+      settings: {
+        title: 'Settings',
+        subtitle: 'Manage your preferences and account.',
+        placeholder: 'Settings page placeholder. Add your preferences here.',
+      },
+    },
+  },

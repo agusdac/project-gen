@@ -1,0 +1,126 @@
+  layout: {
+    language: {
+      switchLabel: 'Idioma',
+      choose: 'Elegir idioma',
+    },
+    landing: {
+      nav: {
+        features: 'Funciones',
+        getStarted: 'Empezar',
+      },
+      hero: {
+        title: 'Construye algo increíble',
+        description:
+          'Plantilla moderna con Nuxt 4, Tailwind CSS y todo lo que necesitas para lanzar rápido.',
+        descriptionNuxt:
+          'Plantilla moderna con Nuxt 4, Nuxt UI y todo lo que necesitas para lanzar rápido.',
+        cta: 'Empezar',
+      },
+      features: {
+        heading: 'Funciones',
+        fast: {
+          title: 'Rápido',
+          description: 'Basado en Nuxt 4 y Vite para la mejor experiencia de desarrollo.',
+        },
+        modern: {
+          title: 'Moderno',
+          description: 'Tailwind CSS 4, TypeScript y Pinia desde el inicio.',
+          descriptionNuxt: 'Nuxt UI, Tailwind CSS 4, TypeScript y Pinia desde el inicio.',
+        },
+        flexible: {
+          title: 'Flexible',
+          description: 'Añade módulos con project-gen cuando los necesites.',
+        },
+      },
+      cta: {
+        title: '¿Listo para empezar?',
+        description: 'Ejecuta {cmd} y empieza a construir.',
+        cmdSnippet: 'bun run dev',
+        button: 'Ir a la app',
+      },
+      footer: '© {year} {project}',
+    },
+    auth: {
+      email: 'Correo',
+      password: 'Contraseña',
+      showPassword: 'Mostrar contraseña',
+      hidePassword: 'Ocultar contraseña',
+      panel: {
+        welcome: '¡Bienvenido!',
+        tagline:
+          'Lanza más rápido con un espacio de trabajo claro. Entra y sigue donde lo dejaste.',
+      },
+      login: {
+        title: 'Iniciar sesión',
+        subtitle: 'Inicia sesión para continuar',
+        forgot: '¿Olvidaste la contraseña?',
+        submit: 'Entrar',
+        submitting: 'Entrando...',
+        noAccount: '¿No tienes cuenta?',
+        signUp: 'Regístrate',
+      },
+      register: {
+        title: 'Crear cuenta',
+        subtitle: 'Crea una cuenta para continuar',
+        passwordHint: 'Al menos 8 caracteres',
+        submit: 'Registrarse',
+        submitting: 'Creando cuenta...',
+        hasAccount: '¿Ya tienes cuenta?',
+        signIn: 'Iniciar sesión',
+      },
+      forgot: {
+        title: 'Restablecer contraseña',
+        description:
+          'Introduce tu correo y te enviaremos un enlace para restablecer la contraseña.',
+        success: 'Revisa tu correo para el enlace de restablecimiento.',
+        errorGeneric: 'Algo salió mal. Inténtalo de nuevo.',
+        submit: 'Enviar enlace',
+        submitting: 'Enviando...',
+        backLogin: 'Volver al inicio de sesión',
+      },
+      logout: {
+        message: 'Cerrando sesión…',
+      },
+      reset: {
+        title: 'Establece una nueva contraseña',
+        description: 'Elige una contraseña segura para tu cuenta.',
+        missingToken:
+          'Este enlace no es válido o está incompleto. Solicita uno nuevo en «Olvidé mi contraseña».',
+        newPassword: 'Nueva contraseña',
+        confirmPassword: 'Confirmar contraseña',
+        submit: 'Actualizar contraseña',
+        submitting: 'Actualizando…',
+        success: 'Tu contraseña se actualizó. Ya puedes iniciar sesión.',
+        errorGeneric: 'No se pudo restablecer la contraseña. El enlace puede haber caducado.',
+        mismatch: 'Las contraseñas no coinciden.',
+        requestNewLink: 'Solicitar un nuevo enlace',
+        successTitle: 'Contraseña actualizada',
+      },
+    },
+    dashboard: {
+      sidebarTagline: 'Espacio de trabajo',
+      nav: {
+        dashboard: 'Panel',
+        settings: 'Ajustes',
+      },
+      header: {
+        welcome: 'Bienvenido de nuevo',
+        signOut: 'Cerrar sesión',
+      },
+      home: {
+        title: 'Panel',
+        subtitle: 'Un resumen claro — sustituye estas tarjetas por tus datos reales.',
+        overview: 'Resumen',
+        overviewHint: 'Marcador de posición del panel. Añade tu contenido aquí.',
+        activity: 'Actividad',
+        activityHint: 'La actividad reciente aparecerá aquí.',
+        quickActions: 'Acciones rápidas',
+        quickActionsHint: 'Añade acciones frecuentes.',
+      },
+      settings: {
+        title: 'Ajustes',
+        subtitle: 'Gestiona tus preferencias y cuenta.',
+        placeholder: 'Página de ajustes de ejemplo. Añade tus preferencias aquí.',
+      },
+    },
+  },

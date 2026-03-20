@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
-import { mkdtempSync, rmSync, writeFileSync } from 'fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'fs'
 import { join, resolve } from 'pathe'
 import { tmpdir } from 'os'
 import { spawnSync } from 'child_process'
@@ -16,7 +16,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  rmSync(tempDir, { recursive: true, force: true })
+  try {
+    if (tempDir && existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true })
+  } catch { /* best-effort cleanup */ }
 })
 
 describe('project-gen info', () => {
@@ -37,7 +39,7 @@ describe('project-gen info', () => {
       stdio: 'pipe',
       encoding: 'utf-8',
     })
-    rmSync(emptyDir, { recursive: true, force: true })
+    try { rmSync(emptyDir, { recursive: true, force: true }) } catch { /* cleanup */ }
     expect(result.status).toBe(1)
   })
 })
@@ -72,7 +74,7 @@ describe('project-gen doctor', () => {
       stdio: 'pipe',
       encoding: 'utf-8',
     })
-    rmSync(emptyDir, { recursive: true, force: true })
+    try { rmSync(emptyDir, { recursive: true, force: true }) } catch { /* cleanup */ }
     expect(result.status).toBe(1)
   })
 })

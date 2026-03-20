@@ -36,7 +36,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  rmSync(tempDir, { recursive: true, force: true })
+  try {
+    if (tempDir && existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true })
+  } catch { /* best-effort cleanup */ }
 })
 
 describe('sentryModule', () => {

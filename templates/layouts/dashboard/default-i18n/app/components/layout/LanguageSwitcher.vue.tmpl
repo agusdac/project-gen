@@ -1,0 +1,37 @@
+<script setup lang="ts">
+const { locale, locales, setLocale } = useI18n()
+
+type LocaleEntry = { code: string; name?: string }
+
+const localeOptions = computed(() => {
+  const raw = locales.value as LocaleEntry[] | string[]
+  return raw.map((entry) =>
+    typeof entry === 'string'
+      ? { code: entry, name: entry }
+      : { code: entry.code, name: entry.name ?? entry.code },
+  )
+})
+</script>
+
+<template>
+  <div class="shrink-0">
+    <label
+      class="sr-only"
+      for="layout-language-switcher-dashboard"
+    >{{ $t('layout.language.switchLabel') }}</label>
+    <select
+      id="layout-language-switcher-dashboard"
+      class="rounded-button border border-border-muted bg-page text-text text-sm px-2 py-1.5 min-w-[7.5rem]"
+      :value="locale"
+      @change="setLocale(($event.target as HTMLSelectElement).value)"
+    >
+      <option
+        v-for="opt in localeOptions"
+        :key="opt.code"
+        :value="opt.code"
+      >
+        {{ opt.name }}
+      </option>
+    </select>
+  </div>
+</template>

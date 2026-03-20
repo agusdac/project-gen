@@ -114,6 +114,47 @@ function tryFallbackInjectConfig(src: string, block: string): string | null {
 }
 
 /**
+ * Detect indentation used for the first property inside an existing nitro `{ ... }` body.
+ */
+function detectNitroBodyIndent(src: string, openBraceIdx: number, closeBraceIdx: number): string {
+  const body = src.slice(openBraceIdx + 1, closeBraceIdx)
+  for (const line of body.split('\n')) {
+    const m = line.match(/^(\s+)\S/)
+    if (m) return m[1]
+  }
+  return '    '
+}
+
+/**
+ * Re-indent a block's inner lines to sit under `baseIndent` while preserving relative nesting.
+ */
+function reindentPreservingStructure(blockInner: string, baseIndent: string): string {
+  const lines = blockInner.split('\n')
+  const leads: number[] = []
+  for (const line of lines) {
+    const t = line.trimEnd()
+    if (!t.trim()) continue
+    const m = t.match(/^(\s*)\S/)
+    leads.push(m ? m[1].length : 0)
+  }
+  if (leads.length === 0) return ''
+  const minLead = Math.min(...leads)
+
+  const out: string[] = []
+  for (const line of lines) {
+    const t = line.trimEnd()
+    if (!t.trim()) continue
+    const m = t.match(/^(\s*)(.*)$/)
+    if (!m) continue
+    const lead = m[1].length
+    const rest = m[2]
+    const extra = Math.max(0, lead - minLead)
+    out.push(`${baseIndent}${' '.repeat(extra)}${rest}`)
+  }
+  return out.join('\n')
+}
+
+/**
  * Try to merge a nitro block into an existing nitro config.
  * Returns new source string or null if merge fails.
  */
@@ -130,16 +171,27 @@ function tryMergeNitroConfig(src: string, block: string): string | null {
   const blockCloseBrace = findMatchingBracket(block, blockOpenBrace, '{')
   if (blockCloseBrace === -1) return null
 
-  const innerContent = block
+  // Do not use .trim() — it strips leading spaces from the first line and breaks relative indent.
+  const blockInner = block
     .slice(blockOpenBrace + 1, blockCloseBrace)
-    .trim()
-    .split('\n')
-    .map((l) => `  ${l.trim()}`)
-    .join('\n')
+    .replace(/^\n+/, '')
+    .trimEnd()
+  if (!blockInner.trim()) return null
+
+  const baseIndent = detectNitroBodyIndent(src, openBraceIdx, closeBraceIdx)
+  const innerContent = reindentPreservingStructure(blockInner, baseIndent)
   if (!innerContent) return null
 
-  const insertion = `,\n${innerContent}\n`
   const before = src.slice(0, closeBraceIdx)
+  const trimmedBefore = before.trimEnd()
+  // Avoid `    ,` orphan lines: the last property inside nitro usually ends with `},` or `,`.
+  const needsComma =
+    trimmedBefore.length > 0 &&
+    !trimmedBefore.endsWith(',') &&
+    !trimmedBefore.endsWith('{') &&
+    !trimmedBefore.endsWith('[')
+
+  const insertion = `${needsComma ? ',' : ''}\n${innerContent}\n`
   const after = src.slice(closeBraceIdx)
   return before + insertion + after
 }

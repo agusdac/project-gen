@@ -1,0 +1,26 @@
+<script setup lang="ts">
+definePageMeta({
+  layout: 'dashboard',
+})
+</script>
+
+<template>
+  <div class="max-w-3xl space-y-6 sm:space-y-8">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-semibold text-highlighted tracking-tight">
+        Settings
+      </h1>
+      <p class="text-sm text-muted mt-1.5">
+        Manage your preferences and account.
+      </p>
+    </div>
+    <UCard
+      class="rounded-2xl ring-1 ring-default/40"
+      :ui="{ body: 'p-6 sm:p-8' }"
+    >
+      <p class="text-sm sm:text-base text-muted leading-relaxed">
+        Settings page placeholder. Add your preferences here.
+      </p>
+    </UCard>
+  </div>
+</template>

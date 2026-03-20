@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'bun:test'
-import { getOptionalModules, resolveModules, getModule, ALL_MODULES } from '../src/modules/registry.js'
+import {
+  ALL_MODULES,
+  getModule,
+  getOptionalModules,
+  resolveModules,
+  stripLayoutOnlyFromModuleSelection,
+} from '../src/modules/registry.js'
 
 describe('getModule', () => {
   it('returns a module by id', () => {
@@ -29,6 +35,14 @@ describe('getOptionalModules', () => {
     expect(ids).toContain('i18n')
     expect(ids).toContain('redis')
     expect(ids).toContain('nuxt-ui')
+  })
+})
+
+describe('stripLayoutOnlyFromModuleSelection', () => {
+  it('removes layout module ids and reports what was stripped', () => {
+    const { ids, stripped } = stripLayoutOnlyFromModuleSelection(['auth', 'layout-landing', 'i18n'])
+    expect(ids).toEqual(['auth', 'i18n'])
+    expect(stripped).toEqual(['layout-landing'])
   })
 })
 

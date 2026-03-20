@@ -1,0 +1,80 @@
+<script setup lang="ts">
+import type { ButtonProps } from '@nuxt/ui'
+
+definePageMeta({
+  layout: 'landing',
+})
+
+const { t } = useI18n()
+
+const heroLinks = computed<ButtonProps[]>(() => [
+  {
+    label: t('layout.landing.hero.cta'),
+    to: '#cta',
+    trailingIcon: 'i-lucide-arrow-down',
+    size: 'lg',
+    class: 'w-full sm:w-auto justify-center',
+  },
+])
+
+const ctaLinks = computed<ButtonProps[]>(() => [
+  {
+    label: t('layout.landing.cta.button'),
+    to: '/',
+    color: 'neutral',
+    size: 'lg',
+    class: 'w-full sm:w-auto justify-center',
+  },
+])
+</script>
+
+<template>
+  <div>
+    <!-- project-gen:layout-landing -->
+    <UPageHero
+      class="px-3 sm:px-4"
+      :title="$t('layout.landing.hero.title')"
+      :description="$t('layout.landing.hero.descriptionNuxt')"
+      :links="heroLinks"
+    />
+
+    <UContainer
+      id="features"
+      class="py-12 sm:py-16 lg:py-20"
+    >
+      <h3 class="text-lg sm:text-xl lg:text-2xl font-bold text-highlighted mb-8 sm:mb-10 lg:mb-12 text-center px-2">
+        {{ $t('layout.landing.features.heading') }}
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
+        <ScaffoldFeatureHighlight
+          title-key="layout.landing.features.fast.title"
+          description-key="layout.landing.features.fast.description"
+          icon="i-lucide-zap"
+        />
+        <ScaffoldFeatureHighlight
+          title-key="layout.landing.features.modern.title"
+          description-key="layout.landing.features.modern.descriptionNuxt"
+          icon="i-lucide-palette"
+        />
+        <ScaffoldFeatureHighlight
+          title-key="layout.landing.features.flexible.title"
+          description-key="layout.landing.features.flexible.description"
+          icon="i-lucide-blocks"
+        />
+      </div>
+    </UContainer>
+
+    <UContainer
+      id="cta"
+      class="pb-12 sm:pb-16 lg:pb-20"
+    >
+      <UPageCTA
+        class="rounded-lg sm:rounded-xl"
+        :title="$t('layout.landing.cta.title')"
+        :description="$t('layout.landing.cta.description', { cmd: $t('layout.landing.cta.cmdSnippet') })"
+        variant="solid"
+        :links="ctaLinks"
+      />
+    </UContainer>
+  </div>
+</template>

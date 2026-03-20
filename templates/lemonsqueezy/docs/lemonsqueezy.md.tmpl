@@ -1,43 +1,83 @@
-# Lemon Squeezy (Payments)
+# Lemon Squeezy (payments)
 
-This project includes Lemon Squeezy for accepting payments and subscriptions.
+[Lemon Squeezy](https://lemonsqueezy.com) handles **checkout**, **subscriptions**, and **software licenses** with a merchant-of-record model. This project uses the official **`@lemonsqueezy/lemonsqueezy.js`** client on the server and a **signed webhook** endpoint for lifecycle events.
 
-## What It Gives You
+## What the scaffold gives you
 
-- **API client** — `server/utils/lemonsqueezy.ts` exports `getLemonSqueezy()` and `getStoreId()` for server-side API calls.
-- **Webhook handler** — `POST /api/webhooks/lemonsqueezy` verifies signatures and parses events. Extend the switch in that file to handle `order_created`, `subscription_created`, `subscription_cancelled`, etc.
-- **Checkout links** — Create checkout sessions via the Lemon Squeezy API and redirect users to the returned `checkout_url`. Optionally use the Lemon.js overlay on your own pages.
+| Piece | Purpose |
+|--------|--------|
+| [`server/utils/lemonsqueezy.ts`](../server/utils/lemonsqueezy.ts) | **`prepareLemonSqueezy()`** — calls **`lemonSqueezySetup`** with **`LEMONSQUEEZY_API_KEY`** (required SDK v4+ setup). **`getStoreId()`** — reads **`LEMONSQUEEZY_STORE_ID`**. Actual API calls use named imports from **`@lemonsqueezy/lemonsqueezy.js`**. |
+| [`server/api/webhooks/lemonsqueezy.post.ts`](../server/api/webhooks/lemonsqueezy.post.ts) | **`POST /api/webhooks/lemonsqueezy`** — verifies **`x-signature`** (HMAC-SHA256 hex of **raw body** with **`LEMONSQUEEZY_WEBHOOK_SECRET`**), parses JSON, and switches on **`meta.event_name`**. |
 
-## Setup
+You implement order/subscription side effects inside the webhook `switch`.
 
-1. Create a [Lemon Squeezy](https://lemonsqueezy.com) account and store.
-2. From Settings → API, copy your **API key** and **Store ID** into `.env`.
-3. In Settings → Webhooks, create a webhook with:
-   - **URL**: `https://yourdomain.com/api/webhooks/lemonsqueezy`
-   - **Signing secret**: a random string (store as `LEMONSQUEEZY_WEBHOOK_SECRET`)
-   - **Events**: select the ones you need (e.g. `order_created`, `subscription_created`, `subscription_cancelled`).
+## Environment variables
 
-## Usage
+| Variable | Required | Description |
+|----------|-----------|---------------|
+| `LEMONSQUEEZY_API_KEY` | Yes | API key from **Settings → API** in the Lemon Squeezy dashboard. |
+| `LEMONSQUEEZY_STORE_ID` | Yes | Numeric **store** ID (same screen / store settings). |
+| `LEMONSQUEEZY_WEBHOOK_SECRET` | Yes | **Signing secret** you define when creating the webhook; must match what you configure in the dashboard (used to verify `x-signature`). |
 
-### Server-side API
+## Dashboard setup
+
+### API key and store
+
+1. **Settings → API** — create or copy an **API key** → `LEMONSQUEEZY_API_KEY`.
+2. Note your **Store ID** (store settings / API docs) → `LEMONSQUEEZY_STORE_ID`.
+
+### Webhook
+
+1. **Settings → Webhooks** — **Create webhook**.
+2. **URL**: `https://your-production-domain.com/api/webhooks/lemonsqueezy`  
+   For local dev, expose your dev server with **ngrok** (or similar) and use the HTTPS URL Lemon Squeezy can reach.
+3. **Signing secret**: choose a long random string and save it as **`LEMONSQUEEZY_WEBHOOK_SECRET`** in `.env` (must match exactly what you paste in Lemon Squeezy).
+4. Subscribe to events you handle in code, e.g. **`order_created`**, **`subscription_created`**, **`subscription_updated`**, **`subscription_cancelled`**, **`subscription_expired`**, etc. See [Webhook event types](https://docs.lemonsqueezy.com/help/webhooks/event-types).
+
+The handler compares the computed HMAC digest to **`x-signature`** using a constant-time check.
+
+## Server-side API usage
+
+With **`@lemonsqueezy/lemonsqueezy.js` v4+**, configure the SDK once, then use **tree-shakeable** functions from the package (never bundle the SDK for the browser — API key must stay server-only).
 
 ```ts
-import { getLemonSqueezy, getStoreId } from '~/server/utils/lemonsqueezy'
+import { createCheckout } from '@lemonsqueezy/lemonsqueezy.js'
+import { prepareLemonSqueezy, getStoreId } from '~/server/utils/lemonsqueezy'
 
-const lemon = getLemonSqueezy()
+prepareLemonSqueezy()
 const storeId = getStoreId()
+const variantId = 123456 // your variant id from Lemon Squeezy
 
-// Create a checkout
-const { data, error } = await lemon.url.createCheckout(storeId, 'variant-id', {
-  checkoutData: { custom: { user_id: 123 } },
+const { data, error } = await createCheckout(storeId, variantId, {
+  checkoutData: {
+    email: 'customer@example.com',
+    custom: { user_id: 'internal-id' },
+  },
 })
+
+if (error) throw new Error(error.message)
+// Redirect user to checkout: data.data.attributes.url (shape per SDK / API docs)
 ```
 
-### Handling webhook events
+See the [SDK wiki](https://github.com/lmsqueezy/lemonsqueezy.js/wiki) and [API reference](https://docs.lemonsqueezy.com/api) for arguments, **test mode**, and response shapes.
 
-Edit `server/api/webhooks/lemonsqueezy.post.ts` to react to events — update your database, send emails, grant access, etc.
+## Webhook payload
 
-## Resources
+After verification, the body is JSON with roughly:
 
-- [Lemon Squeezy API](https://docs.lemonsqueezy.com/api)
-- [Webhook events](https://docs.lemonsqueezy.com/help/webhooks/event-types)
+- **`meta.event_name`** — string used in the scaffold’s `switch`.
+- **`data`** — API resource for the event (order, subscription, etc.).
+
+Extend [`lemonsqueezy.post.ts`](../server/api/webhooks/lemonsqueezy.post.ts) to update your database, send email, or grant access.
+
+## Security
+
+- Never expose **`LEMONSQUEEZY_API_KEY`** or the **webhook secret** to the browser (`NUXT_PUBLIC_*`).
+- Keep **`LEMONSQUEEZY_WEBHOOK_SECRET`** long and random; rotate if leaked.
+- Webhook route should stay on **HTTPS** in production so secrets aren’t sniffed.
+
+## Further reading
+
+- [Lemon Squeezy API reference](https://docs.lemonsqueezy.com/api)
+- [Webhooks](https://docs.lemonsqueezy.com/help/webhooks)
+- [Node SDK (`lemonsqueezy.js`)](https://github.com/lmsqueezy/lemonsqueezy.js)

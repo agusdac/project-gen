@@ -13,7 +13,7 @@ export const passwordResetModule: Module = {
   deps: [],
   devDeps: [],
   nextSteps:
-    'Run a migration to create the password_reset_tokens table:\n  bun run db:generate\n  bun run db:migrate\n\nAdd /forgot-password and /reset-password pages to your Nuxt app and call the API routes.',
+    'Run a migration to create the password_reset_tokens table:\n  bun run db:generate\n  bun run db:migrate\n\nConfigure RESEND_API_KEY, EMAIL_FROM, and NUXT_PUBLIC_APP_URL. If you use the auth layout from project-gen, /forgot-password and /reset-password pages are already wired to these APIs.',
 
   async apply(ctx: ProjectContext) {
     const src = join(getTemplatesRoot(), 'password-reset')

@@ -1,0 +1,23 @@
+<template>
+  <div class="min-h-screen bg-page flex flex-col">
+    <!-- project-gen:layout-landing-shell -->
+    <header class="container mx-auto px-4 py-6 flex justify-between items-center gap-4 shrink-0">
+      <NuxtLink to="/" class="text-xl font-bold text-text shrink-0">{{projectName}}</NuxtLink>
+      <div class="flex items-center gap-4">
+        <nav class="space-x-4">
+          <a href="#features" class="text-text-muted hover:text-text">{{ $t('layout.landing.nav.features') }}</a>
+          <a href="#cta" class="text-text-muted hover:text-text">{{ $t('layout.landing.nav.getStarted') }}</a>
+        </nav>
+        <LayoutLanguageSwitcher />
+      </div>
+    </header>
+    <div class="flex-1">
+      <slot />
+    </div>
+    <footer class="border-t border-border py-8 mt-auto">
+      <div class="container mx-auto px-4 text-center text-text-muted text-sm">
+        {{ $t('layout.landing.footer', { year: '{{year}}', project: '{{projectName}}' }) }}
+      </div>
+    </footer>
+  </div>
+</template>

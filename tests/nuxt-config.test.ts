@@ -24,7 +24,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  rmSync(tempDir, { recursive: true, force: true })
+  try {
+    if (tempDir && existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true })
+  } catch { /* best-effort cleanup */ }
 })
 
 describe('appendEnvExample', () => {
@@ -263,6 +265,35 @@ describe('injectNuxtConfig', () => {
     expect(content).toContain('storage:')
     expect(content).toContain('scheduledTasks')
     expect(content).toContain('experimental')
+    // No orphan "only comma" line (regression: merge used `,` before nitro `}` when storage already ended with `},`)
+    expect(content).not.toMatch(/\n\s+,\s*\n\s+\w/)
+    // Nested nitro blocks stay balanced (redis storage/cache + cron tasks)
+    expect(content).toContain('cache: {')
+    expect(content).toContain("driver: 'redis'")
+  })
+
+  it('merges nitro config when cron is applied before redis', () => {
+    const configPath = join(tempDir, 'nuxt.config.ts')
+    writeFileSync(configPath, makeNuxtConfig(), 'utf-8')
+    injectNuxtConfig(
+      configPath,
+      `nitro: {
+    experimental: { tasks: true },
+    scheduledTasks: { '0 0 * * *': ['cleanup'] },
+  },`,
+    )
+    injectNuxtConfig(
+      configPath,
+      `nitro: {
+    storage: {
+      cache: { driver: 'redis' },
+    },
+  },`,
+    )
+    const content = readFileSync(configPath, 'utf-8')
+    expect(content).toContain('storage:')
+    expect(content).toContain('scheduledTasks')
+    expect(content).not.toMatch(/\n\s+,\s*\n\s+\w/)
   })
 })
 

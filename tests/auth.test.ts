@@ -8,7 +8,8 @@ import type { ProjectContext } from '../src/modules/types.js'
 
 let tempDir: string
 
-const DRIZZLE_SCHEMA_STUB = '// Export all schema tables from this file.\n// Example:\n//   export * from \'./users.js\'\n'
+const DRIZZLE_SCHEMA_STUB =
+  '// Export all schema tables from this file.\n// Add lines like: export * from \'./your-table.js\'\n'
 
 function makeCtx(overrides: Partial<ProjectContext> = {}): ProjectContext {
   const base: ProjectContext = {
@@ -28,7 +29,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  rmSync(tempDir, { recursive: true, force: true })
+  try {
+    if (tempDir && existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true })
+  } catch { /* best-effort cleanup */ }
 })
 
 describe('authModule', () => {

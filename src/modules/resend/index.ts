@@ -10,7 +10,8 @@ export const resendModule: Module = {
   category: 'Email',
   deps: ['resend'],
   devDeps: [],
-  nextSteps: 'Set RESEND_API_KEY and EMAIL_FROM in your .env.',
+  nextSteps:
+    'Set RESEND_API_KEY and EMAIL_FROM in .env (verified sender / domain). Example contact route and usage: docs/resend.md.',
 
   async apply(ctx: ProjectContext) {
     const src = join(getTemplatesRoot(), 'resend')

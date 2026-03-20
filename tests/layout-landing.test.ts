@@ -26,7 +26,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  rmSync(tempDir, { recursive: true, force: true })
+  try {
+    if (tempDir && existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true })
+  } catch { /* best-effort cleanup */ }
 })
 
 describe('layoutLandingModule', () => {
@@ -42,14 +44,21 @@ describe('layoutLandingModule', () => {
     expect(layoutLandingModule.layoutOnly).toBe(true)
   })
 
-  it('apply() creates pages/index.vue', async () => {
+  it('apply() creates app/pages/index.vue and app/layouts/landing.vue', async () => {
     await layoutLandingModule.apply(makeCtx())
-    expect(existsSync(join(tempDir, 'pages', 'index.vue'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app/pages/index.vue'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app/layouts/landing.vue'))).toBe(true)
   })
 
   it('apply() adds layout marker to index.vue', async () => {
     await layoutLandingModule.apply(makeCtx())
-    const content = readFileSync(join(tempDir, 'pages', 'index.vue'), 'utf-8')
+    const content = readFileSync(join(tempDir, 'app/pages/index.vue'), 'utf-8')
     expect(content).toContain('project-gen:layout-landing')
+  })
+
+  it('apply() scaffolds landing layout with definePageMeta', async () => {
+    await layoutLandingModule.apply(makeCtx())
+    const page = readFileSync(join(tempDir, 'app/pages/index.vue'), 'utf-8')
+    expect(page).toContain("layout: 'landing'")
   })
 })

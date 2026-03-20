@@ -1,0 +1,85 @@
+<script setup lang="ts">
+import type { NavigationMenuItem } from '@nuxt/ui'
+
+const dashboardNavHome = '{{dashboardNavHome}}'
+const layoutAuthSelected = '{{layoutAuthSelected}}' === '1'
+const route = useRoute()
+
+const { t } = useI18n()
+
+const sidebarItems = computed<NavigationMenuItem[]>(() => [
+  {
+    label: t('layout.dashboard.nav.dashboard'),
+    icon: 'i-lucide-layout-dashboard',
+    to: dashboardNavHome,
+    active: route.path === dashboardNavHome,
+  },
+  {
+    label: t('layout.dashboard.nav.settings'),
+    icon: 'i-lucide-settings',
+    to: '/settings',
+    active: route.path.startsWith('/settings'),
+  },
+])
+</script>
+
+<template>
+  <!-- project-gen:layout-dashboard -->
+  <UDashboardGroup>
+    <UDashboardSidebar
+      collapsible
+      resizable
+    >
+      <template #header="{ collapsed }">
+        <NuxtLink
+          :to="dashboardNavHome"
+          class="flex flex-col gap-0.5 min-w-0 font-semibold text-highlighted"
+          :class="collapsed ? 'items-center' : ''"
+        >
+          <span
+            v-if="!collapsed"
+            class="truncate text-base"
+          >{{projectName}}</span>
+          <span
+            v-if="!collapsed"
+            class="text-xs font-normal text-muted truncate"
+          >{{ t('layout.dashboard.sidebarTagline') }}</span>
+          <UIcon
+            v-else
+            name="i-lucide-layout-grid"
+            class="size-5 text-primary shrink-0"
+          />
+        </NuxtLink>
+      </template>
+      <template #default="{ collapsed }">
+        <UNavigationMenu
+          :collapsed="collapsed"
+          :items="sidebarItems"
+          orientation="vertical"
+        />
+      </template>
+    </UDashboardSidebar>
+    <UDashboardPanel id="main">
+      <template #header>
+        <UDashboardNavbar :title="t('layout.dashboard.nav.dashboard')">
+          <template #right>
+            <LayoutLanguageSwitcher />
+            <UButton
+              v-if="layoutAuthSelected"
+              to="/logout"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              icon="i-lucide-log-out"
+            >
+              <span class="hidden sm:inline">{{ t('layout.dashboard.header.signOut') }}</span>
+            </UButton>
+          </template>
+        </UDashboardNavbar>
+      </template>
+      <template #body>
+        <slot />
+      </template>
+    </UDashboardPanel>
+  </UDashboardGroup>
+</template>

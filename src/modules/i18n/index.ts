@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { join } from 'pathe'
 import { text } from '@clack/prompts'
 import type { Module, ProjectContext } from '../types.js'
@@ -43,6 +44,10 @@ export const i18nModule: Module = {
   },
 
   async apply(ctx: ProjectContext) {
+    const partials = join(getTemplatesRoot(), 'partials', 'i18n')
+    ctx.variables.layoutFragmentEn = readFileSync(join(partials, 'layout-fragment-en.tsfragment'), 'utf-8')
+    ctx.variables.layoutFragmentEs = readFileSync(join(partials, 'layout-fragment-es.tsfragment'), 'utf-8')
+
     const src = join(getTemplatesRoot(), 'i18n')
     copyTemplateDir(src, ctx.targetDir, ctx.variables)
 
@@ -51,12 +56,14 @@ export const i18nModule: Module = {
       .map((l) => l.trim())
       .filter(Boolean)
 
+    const layoutEn = ctx.variables.layoutFragmentEn as string
+
     // Scaffold any extra locale files beyond en/es with a TypeScript default export
     for (const locale of locales) {
       if (locale === 'en' || locale === 'es') continue
       writeFile(
         join(ctx.targetDir, 'i18n', 'lang', `${locale}.ts`),
-        `export default {\n  welcome: 'Welcome',\n  home: 'Home',\n  about: 'About',\n}\n`,
+        `export default {\n  welcome: 'Welcome',\n  home: 'Home',\n  about: 'About',\n${layoutEn}}\n`,
       )
     }
 
@@ -77,7 +84,7 @@ export const i18nModule: Module = {
     vueI18n: './i18n/i18n.config.ts',
     strategy: 'no_prefix',
     defaultLocale: '${defaultLocale}',
-    langDir: 'i18n/lang',
+    langDir: 'lang',
     locales: [
       ${localeObjects}
     ],

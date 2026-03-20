@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from 'fs'
 import { join, resolve } from 'pathe'
 import pc from 'picocolors'
 import { addDeps } from '../utils/deps.js'
+import { requireBunForPackageOperations } from '../utils/bun-preflight.js'
 import { getModule, getOptionalModules } from '../modules/registry.js'
 import type { ProjectContext } from '../modules/types.js'
 
@@ -88,9 +89,9 @@ export function isModuleLikelyInstalled(moduleId: string, dir: string): boolean 
 
   // Layout modules: detected by marker comment in their main file
   const layoutMarkers: Record<string, { file: string; marker: string }> = {
-    'layout-landing': { file: 'pages/index.vue', marker: 'project-gen:layout-landing' },
-    'layout-auth': { file: 'pages/login.vue', marker: 'project-gen:layout-auth' },
-    'layout-dashboard': { file: 'layouts/dashboard.vue', marker: 'project-gen:layout-dashboard' },
+    'layout-landing': { file: 'app/pages/index.vue', marker: 'project-gen:layout-landing' },
+    'layout-auth': { file: 'app/pages/login.vue', marker: 'project-gen:layout-auth' },
+    'layout-dashboard': { file: 'app/layouts/dashboard.vue', marker: 'project-gen:layout-dashboard' },
   }
   const layoutMarker = layoutMarkers[moduleId]
   if (layoutMarker) {
@@ -228,12 +229,20 @@ export async function runAdd(moduleIdArg?: string): Promise<void> {
 
   // Install new deps
   if (allDeps.length > 0 || allDevDeps.length > 0) {
+    requireBunForPackageOperations()
     s.message('Installing packages...')
     try {
       if (allDeps.length > 0) addDeps(cwd, allDeps)
       if (allDevDeps.length > 0) addDeps(cwd, allDevDeps, true)
-    } catch {
-      s.stop(pc.yellow('Could not install packages automatically. Run bun add manually.'))
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      s.stop(pc.yellow('Package install failed'))
+      note(
+        `Run manually in the project root:\n${allDeps.length > 0 ? `  bun add ${allDeps.join(' ')}\n` : ''}${allDevDeps.length > 0 ? `  bun add -d ${allDevDeps.join(' ')}\n` : ''}\n${pc.dim(`(${msg})`)}`,
+        'Action required',
+      )
+      outro(pc.yellow(`${mod.name} was added, but dependencies need to be installed.`))
+      return
     }
   }
 

@@ -43,8 +43,8 @@ describe('mergeDepsIntoPackageJson', () => {
     )
     mergeDepsIntoPackageJson(tempDir, ['nuxt', 'pinia'], ['tailwindcss', '@types/node'])
     const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf-8'))
-    expect(pkg.dependencies).toEqual({ nuxt: 'latest', pinia: 'latest' })
-    expect(pkg.devDependencies).toEqual({ tailwindcss: 'latest', '@types/node': 'latest' })
+    expect(pkg.dependencies).toEqual({ nuxt: '^4.4.2', pinia: '^3.0.4' })
+    expect(pkg.devDependencies).toEqual({ tailwindcss: '^4.2.2', '@types/node': '^22.15.0' })
   })
 
   it('merges with existing dependencies', () => {
@@ -55,7 +55,16 @@ describe('mergeDepsIntoPackageJson', () => {
     )
     mergeDepsIntoPackageJson(tempDir, ['nuxt'], [])
     const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf-8'))
-    expect(pkg.dependencies).toEqual({ existing: '1.0.0', nuxt: 'latest' })
+    expect(pkg.dependencies).toEqual({ existing: '1.0.0', nuxt: '^4.4.2' })
+  })
+
+  it('does not list a package in devDependencies when it is already a production dependency', () => {
+    writeFileSync(join(tempDir, 'package.json'), JSON.stringify({ name: 'test' }), 'utf-8')
+    mergeDepsIntoPackageJson(tempDir, ['satori'], ['satori', 'vue-tsc'])
+    const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf-8'))
+    expect(pkg.dependencies.satori).toBeDefined()
+    expect(pkg.devDependencies.satori).toBeUndefined()
+    expect(pkg.devDependencies['vue-tsc']).toBeDefined()
   })
 
   it('throws when package.json does not exist', () => {

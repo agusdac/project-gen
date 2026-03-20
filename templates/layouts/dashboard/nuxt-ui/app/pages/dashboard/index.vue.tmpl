@@ -1,0 +1,75 @@
+<script setup lang="ts">
+definePageMeta({
+  layout: 'dashboard',
+})
+</script>
+
+<template>
+  <div class="max-w-6xl space-y-6 sm:space-y-8">
+    <!-- project-gen:layout-dashboard-home -->
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-semibold text-highlighted tracking-tight">
+        Dashboard
+      </h1>
+      <p class="text-sm text-muted mt-1.5 max-w-2xl leading-relaxed">
+        A quick overview — replace these cards with real metrics and actions.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <UCard
+        class="rounded-2xl ring-1 ring-default/40 transition-all hover:ring-primary/25"
+        :ui="{ body: 'p-5 sm:p-6', header: 'p-5 sm:p-5 border-b border-default/60' }"
+      >
+        <template #header>
+          <div class="flex items-center gap-3">
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-sm font-bold text-primary"
+            >
+              1
+            </div>
+            <span class="font-semibold text-highlighted">Overview</span>
+          </div>
+        </template>
+        <p class="text-sm text-muted leading-relaxed">
+          Your dashboard placeholder. Add KPIs and charts here.
+        </p>
+      </UCard>
+      <UCard
+        class="rounded-2xl ring-1 ring-default/40 transition-all hover:ring-primary/25"
+        :ui="{ body: 'p-5 sm:p-6', header: 'p-5 sm:p-5 border-b border-default/60' }"
+      >
+        <template #header>
+          <div class="flex items-center gap-3">
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-sm font-bold text-primary"
+            >
+              2
+            </div>
+            <span class="font-semibold text-highlighted">Activity</span>
+          </div>
+        </template>
+        <p class="text-sm text-muted leading-relaxed">
+          Recent activity will appear here.
+        </p>
+      </UCard>
+      <UCard
+        class="rounded-2xl ring-1 ring-default/40 transition-all hover:ring-primary/25 sm:col-span-2 lg:col-span-1"
+        :ui="{ body: 'p-5 sm:p-6', header: 'p-5 sm:p-5 border-b border-default/60' }"
+      >
+        <template #header>
+          <div class="flex items-center gap-3">
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-sm font-bold text-primary"
+            >
+              3
+            </div>
+            <span class="font-semibold text-highlighted">Quick actions</span>
+          </div>
+        </template>
+        <p class="text-sm text-muted leading-relaxed">
+          Add shortcuts for frequent tasks.
+        </p>
+      </UCard>
+    </div>
+  </div>
+</template>

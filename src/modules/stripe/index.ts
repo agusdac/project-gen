@@ -11,8 +11,7 @@ export const stripeModule: Module = {
   deps: ['stripe'],
   devDeps: [],
   nextSteps:
-    'Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in .env. ' +
-    'Configure webhook endpoint in Stripe Dashboard to point to /api/webhooks/stripe.',
+    'Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in .env. Register webhook URL /api/webhooks/stripe (use Stripe CLI locally). Details: docs/stripe.md.',
 
   async apply(ctx: ProjectContext) {
     const src = join(getTemplatesRoot(), 'stripe')

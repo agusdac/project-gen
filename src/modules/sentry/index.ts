@@ -10,7 +10,8 @@ export const sentryModule: Module = {
   description: 'Capture errors and performance data with @sentry/nuxt',
   deps: ['@sentry/nuxt'],
   devDeps: [],
-  nextSteps: 'Set SENTRY_DSN in your .env. Optionally add SENTRY_AUTH_TOKEN for source map uploads.',
+  nextSteps:
+    'Set SENTRY_DSN in .env. For client-side errors in production you may need NUXT_PUBLIC_SENTRY_DSN — see docs/sentry.md. Optional: SENTRY_AUTH_TOKEN for source maps.',
 
   async apply(ctx: ProjectContext) {
     const src = join(getTemplatesRoot(), 'sentry')

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
-import { mkdtempSync, rmSync } from 'fs'
+import { existsSync, mkdtempSync, rmSync } from 'fs'
 import { join } from 'pathe'
 import { tmpdir } from 'os'
 import {
@@ -21,7 +21,9 @@ beforeEach(() => {
 
 afterEach(() => {
   process.env = { ...originalEnv }
-  rmSync(tempDir, { recursive: true, force: true })
+  try {
+    if (tempDir && existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true })
+  } catch { /* best-effort cleanup */ }
 })
 
 describe('presets', () => {

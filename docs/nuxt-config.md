@@ -16,6 +16,11 @@ Each module calls the helpers in `src/utils/nuxt-config.ts`:
 - `injectNuxtModule(configPath, moduleName)` — inserts module strings into the `modules` array
 - `injectNuxtConfig(configPath, block)` — appends top-level config blocks
 
+## Base template notes
+
+- **`typescript.typeCheck`** defaults to `false` so Vite does not run `vite-plugin-checker` during dev/build (avoids missing `vue-tsc` errors). The scaffold still includes `vue-tsc` so `bun run typecheck` works. Set `typeCheck: true` if you want live type checking in the browser.
+- **Dependency versions** for `create` come from [src/utils/package-versions.ts](../src/utils/package-versions.ts) (caret ranges), not the `latest` tag.
+
 ## Create flow
 
 1. The base template [templates/base/nuxt.config.ts.tmpl](templates/base/nuxt.config.ts.tmpl) is applied first (via `copyTemplateDir` when the base module runs).
@@ -43,7 +48,7 @@ Standard Nuxt configs that use `defineNuxtConfig({ modules: [...] })` typically 
 
 ### Nitro config merging
 
-When both redis and cron modules are added, they both inject `nitro` config. project-gen merges these into a single `nitro` block instead of overwriting, so you get both `storage` and `scheduledTasks`.
+When both redis and cron modules are added, they both inject `nitro` config. project-gen merges these into a single `nitro` block instead of overwriting, so you get both `storage` and `scheduledTasks`. The merge inserts new keys before the closing `}` of `nitro`, adds a comma only when the existing body does not already end with `,`, preserves **relative** indentation from the incoming block (avoid `.trim()` on the whole block, which used to strip the first line’s spaces and break nesting), and aligns new lines to the same base indent as existing nitro properties.
 
 ### Known limitations
 

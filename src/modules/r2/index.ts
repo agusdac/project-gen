@@ -10,7 +10,8 @@ export const r2Module: Module = {
   description: 'S3-compatible file storage via Cloudflare R2 with pre-signed upload URLs',
   deps: ['@aws-sdk/client-s3', '@aws-sdk/s3-request-presigner'],
   devDeps: [],
-  nextSteps: 'Fill in the R2 credentials in your .env:\n  CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME',
+  nextSteps:
+    'Fill in R2 credentials in .env (see .env.example). Full guide: docs/r2.md — pre-signed PUT flow, CORS for browsers, and security notes.',
 
   async apply(ctx: ProjectContext) {
     const src = join(getTemplatesRoot(), 'r2')

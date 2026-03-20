@@ -28,7 +28,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  rmSync(tempDir, { recursive: true, force: true })
+  try {
+    if (tempDir && existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true })
+  } catch { /* best-effort cleanup */ }
 })
 
 describe('layoutAuthModule', () => {
@@ -36,20 +38,29 @@ describe('layoutAuthModule', () => {
     expect(layoutAuthModule.id).toBe('layout-auth')
   })
 
-  it('requires auth module', () => {
-    expect(layoutAuthModule.requires).toContain('auth')
+  it('requires auth and password-reset modules', () => {
+    expect(layoutAuthModule.requires).toEqual(expect.arrayContaining(['auth', 'password-reset']))
   })
 
-  it('apply() creates pages/login.vue, register.vue, forgot-password.vue', async () => {
+  it('apply() creates app pages, logout, and auth layout', async () => {
     await layoutAuthModule.apply(makeCtx())
-    expect(existsSync(join(tempDir, 'pages', 'login.vue'))).toBe(true)
-    expect(existsSync(join(tempDir, 'pages', 'register.vue'))).toBe(true)
-    expect(existsSync(join(tempDir, 'pages', 'forgot-password.vue'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app/pages/login.vue'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app/pages/register.vue'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app/pages/forgot-password.vue'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app/pages/reset-password.vue'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app/pages/logout.vue'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app/layouts/auth.vue'))).toBe(true)
   })
 
   it('apply() adds layout marker to login.vue', async () => {
     await layoutAuthModule.apply(makeCtx())
-    const content = readFileSync(join(tempDir, 'pages', 'login.vue'), 'utf-8')
+    const content = readFileSync(join(tempDir, 'app/pages/login.vue'), 'utf-8')
     expect(content).toContain('project-gen:layout-auth')
+  })
+
+  it('apply() uses auth layout in login page meta', async () => {
+    await layoutAuthModule.apply(makeCtx())
+    const content = readFileSync(join(tempDir, 'app/pages/login.vue'), 'utf-8')
+    expect(content).toContain("layout: 'auth'")
   })
 })

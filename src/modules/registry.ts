@@ -1,3 +1,4 @@
+import pc from 'picocolors'
 import type { Module } from './types.js'
 import { baseModule } from './base/index.js'
 import { drizzleModule } from './drizzle/index.js'
@@ -76,13 +77,37 @@ export function getOptionalModules(): Module[] {
  * all of its `requires` dependencies, which ensures `apply()` calls run in the
  * correct sequence.
  */
+/** Module IDs that are only applied via `create` layouts or `add`; not valid in `--modules` / presets meant as feature modules. */
+export const LAYOUT_ONLY_MODULE_IDS = new Set<string>([
+  'layout-landing',
+  'layout-auth',
+  'layout-dashboard',
+])
+
+export function stripLayoutOnlyFromModuleSelection(ids: string[]): { ids: string[]; stripped: string[] } {
+  const stripped: string[] = []
+  const out = ids.filter((id) => {
+    if (LAYOUT_ONLY_MODULE_IDS.has(id)) {
+      stripped.push(id)
+      return false
+    }
+    return true
+  })
+  return { ids: out, stripped }
+}
+
 export function resolveModules(selectedIds: string[]): Module[] {
   const resolved = new Set<string>()
 
   function add(id: string) {
     if (resolved.has(id)) return
     const mod = getModule(id)
-    if (!mod) return
+    if (!mod) {
+      console.warn(
+        pc.yellow(`[project-gen] Unknown module "${id}" — skipped. Run ${pc.cyan('project-gen list')} for valid IDs.`),
+      )
+      return
+    }
     // Recurse into dependencies before adding this module
     for (const dep of mod.requires ?? []) {
       add(dep)

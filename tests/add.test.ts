@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
-import { mkdtempSync, rmSync, writeFileSync } from 'fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'fs'
 import { join } from 'pathe'
 import { tmpdir } from 'os'
 import { detectNuxtProject, isModuleLikelyInstalled } from '../src/commands/add.js'
@@ -12,7 +12,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  rmSync(tempDir, { recursive: true, force: true })
+  try {
+    if (tempDir && existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true })
+  } catch { /* best-effort cleanup */ }
 })
 
 describe('detectNuxtProject', () => {
@@ -199,21 +201,21 @@ describe('isModuleLikelyInstalled', () => {
     expect(isModuleLikelyInstalled('stripe', tempDir)).toBe(false)
   })
 
-  it('detects layout-landing via marker in pages/index.vue', () => {
-    ensureDir(join(tempDir, 'pages'))
-    writeFileSync(join(tempDir, 'pages', 'index.vue'), '<!-- project-gen:layout-landing -->\n<template>', 'utf-8')
+  it('detects layout-landing via marker in app/pages/index.vue', () => {
+    ensureDir(join(tempDir, 'app/pages'))
+    writeFileSync(join(tempDir, 'app/pages', 'index.vue'), '<!-- project-gen:layout-landing -->\n<template>', 'utf-8')
     expect(isModuleLikelyInstalled('layout-landing', tempDir)).toBe(true)
   })
 
   it('returns false for layout-landing when marker is absent', () => {
-    ensureDir(join(tempDir, 'pages'))
-    writeFileSync(join(tempDir, 'pages', 'index.vue'), '<template><div>base page</div></template>', 'utf-8')
+    ensureDir(join(tempDir, 'app/pages'))
+    writeFileSync(join(tempDir, 'app/pages', 'index.vue'), '<template><div>base page</div></template>', 'utf-8')
     expect(isModuleLikelyInstalled('layout-landing', tempDir)).toBe(false)
   })
 
-  it('detects layout-auth via marker in pages/login.vue', () => {
-    ensureDir(join(tempDir, 'pages'))
-    writeFileSync(join(tempDir, 'pages', 'login.vue'), '<!-- project-gen:layout-auth -->\n<template>', 'utf-8')
+  it('detects layout-auth via marker in app/pages/login.vue', () => {
+    ensureDir(join(tempDir, 'app/pages'))
+    writeFileSync(join(tempDir, 'app/pages', 'login.vue'), '<!-- project-gen:layout-auth -->\n<template>', 'utf-8')
     expect(isModuleLikelyInstalled('layout-auth', tempDir)).toBe(true)
   })
 
@@ -221,9 +223,9 @@ describe('isModuleLikelyInstalled', () => {
     expect(isModuleLikelyInstalled('layout-auth', tempDir)).toBe(false)
   })
 
-  it('detects layout-dashboard via marker in layouts/dashboard.vue', () => {
-    ensureDir(join(tempDir, 'layouts'))
-    writeFileSync(join(tempDir, 'layouts', 'dashboard.vue'), '<!-- project-gen:layout-dashboard -->\n<template>', 'utf-8')
+  it('detects layout-dashboard via marker in app/layouts/dashboard.vue', () => {
+    ensureDir(join(tempDir, 'app/layouts'))
+    writeFileSync(join(tempDir, 'app/layouts', 'dashboard.vue'), '<!-- project-gen:layout-dashboard -->\n<template>', 'utf-8')
     expect(isModuleLikelyInstalled('layout-dashboard', tempDir)).toBe(true)
   })
 

@@ -1,0 +1,49 @@
+# Resend (transactional email)
+
+[Resend](https://resend.com) sends transactional email from your server with a small API. The scaffold wraps the official SDK in **`sendEmail()`** and adds an example **`POST /api/contact`** route.
+
+## What the scaffold gives you
+
+| Piece | Purpose |
+|--------|--------|
+| [`server/utils/email.ts`](../server/utils/email.ts) | `sendEmail(to, subject, html)` — uses **`RESEND_API_KEY`** and **`EMAIL_FROM`**. |
+| [`server/api/contact.post.ts`](../server/api/contact.post.ts) | **`POST /api/contact`** — example body `{ email, message }`. Sends an HTML email **to `EMAIL_FROM`** (your inbox) with subject `Contact from <submitter email>` so you can reply; it does **not** email the submitter. |
+
+Adjust the example route if you want thank-you emails, dual sends, or different recipients.
+
+## Environment variables
+
+| Variable | Required | Description |
+|----------|-----------|---------------|
+| `RESEND_API_KEY` | Yes | API key from Resend dashboard (`re_…`). |
+| `EMAIL_FROM` | Yes | **Verified sender** address or domain in Resend (e.g. `onboarding@resend.dev` in dev, or `hello@yourdomain.com` after domain setup). |
+
+Resend requires the **`from`** domain (or the default onboarding sender) to be allowed for your account.
+
+## Resend setup
+
+1. Create an account and open **API Keys** — create a key with send permission → `RESEND_API_KEY`.
+2. **Domains** — add your domain, set **DNS records** (SPF/DKIM) until verification shows **Verified**. Then use an address on that domain in `EMAIL_FROM`.
+3. For quick tests, Resend may provide **`onboarding@resend.dev`** as a allowed *from* only for sending to your own account email — check current [Resend docs](https://resend.com/docs) for trial limits.
+
+## Using `sendEmail`
+
+```ts
+import { sendEmail } from '~/server/utils/email'
+
+await sendEmail('user@example.com', 'Welcome', '<p>Thanks for signing up.</p>')
+```
+
+- **`to`** — recipient(s) Resend accepts per your plan and verification rules.
+- **`EMAIL_FROM`** must remain a valid, verified sender for your Resend project.
+
+## Production notes
+
+- Protect **`/api/contact`** (rate limiting, CAPTCHA, auth) if it is public.
+- **`sendEmail`** currently throws if env vars are missing at runtime (`EMAIL_FROM!`); ensure `.env` is set in all deploy environments.
+- Consider templates (Vue Email, React Email, or plain HTML builders) for larger mails.
+
+## Further reading
+
+- [Resend API — Sending email](https://resend.com/docs/send-with-nodejs)
+- [Domain verification](https://resend.com/docs/dashboard/domains/introduction)

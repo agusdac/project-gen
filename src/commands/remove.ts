@@ -2,6 +2,7 @@ import { cancel, confirm, intro, isCancel, note, outro, select, spinner } from '
 import { existsSync, rmSync } from 'fs'
 import { join, resolve } from 'pathe'
 import pc from 'picocolors'
+import { requireBunForPackageOperations } from '../utils/bun-preflight.js'
 import { removeDeps } from '../utils/deps.js'
 import { removeNuxtModule } from '../utils/nuxt-config.js'
 import { getModule, getOptionalModules } from '../modules/registry.js'
@@ -26,13 +27,13 @@ const MODULE_REMOVE_FILES: Record<string, string[]> = {
     'app/stores/auth.ts',
     'server/api/auth',
   ],
-  r2: ['server/utils/r2.ts', 'server/api/upload.post.ts'],
+  r2: ['server/utils/r2.ts', 'server/api/upload.post.ts', 'docs/r2.md'],
   docker: ['Dockerfile', 'docker-compose.yml', '.dockerignore', '.github/workflows/deploy.yml'],
   i18n: ['i18n', 'app/composables/useTypedI18n.ts'],
   redis: [],
   'nuxt-ui': [],
   resend: ['server/utils/email.ts', 'server/api/contact.post.ts'],
-  sentry: ['sentry.client.config.ts', 'sentry.server.config.ts'],
+  sentry: ['sentry.client.config.ts', 'sentry.server.config.ts', 'docs/sentry.md'],
   'password-reset': [
     'server/api/auth/forgot-password.post.ts',
     'server/api/auth/reset-password.post.ts',
@@ -51,10 +52,22 @@ const MODULE_REMOVE_FILES: Record<string, string[]> = {
   stripe: [
     'server/utils/stripe.ts',
     'server/api/webhooks/stripe.post.ts',
+    'docs/stripe.md',
   ],
-  'layout-landing': ['pages/index.vue'],
-  'layout-auth': ['pages/login.vue', 'pages/register.vue', 'pages/forgot-password.vue'],
-  'layout-dashboard': ['pages/index.vue', 'pages/settings.vue', 'layouts/dashboard.vue'],
+  'layout-landing': ['app/pages/index.vue', 'app/layouts/landing.vue'],
+  'layout-auth': [
+    'app/pages/login.vue',
+    'app/pages/register.vue',
+    'app/pages/forgot-password.vue',
+    'app/pages/reset-password.vue',
+    'app/pages/logout.vue',
+    'app/layouts/auth.vue',
+  ],
+  'layout-dashboard': [
+    'app/pages/dashboard/index.vue',
+    'app/pages/settings.vue',
+    'app/layouts/dashboard.vue',
+  ],
 }
 
 /** Nuxt module names for config removal (module id -> nuxt package name) */
@@ -146,6 +159,7 @@ export async function runRemove(moduleIdArg?: string): Promise<void> {
 
   const allDeps = [...(mod.deps ?? []), ...(mod.devDeps ?? [])]
   if (allDeps.length > 0) {
+    requireBunForPackageOperations()
     s.message('Removing packages...')
     const ok = removeDeps(cwd, allDeps)
     if (!ok) {

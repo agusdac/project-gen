@@ -9,14 +9,22 @@ import {
   spinner,
   text,
 } from '@clack/prompts'
-import { existsSync } from 'fs'
+import { existsSync, readdirSync } from 'fs'
 import { basename, join, resolve } from 'pathe'
 import pc from 'picocolors'
+import { requireBunForPackageOperations } from '../utils/bun-preflight.js'
 import { initGit, installDeps, mergeDepsIntoPackageJson } from '../utils/deps.js'
-import { copyEnvExample, copyTemplateDir, ensureDir } from '../utils/files.js'
-import { getTemplatesRoot } from '../utils/files.js'
+import { copyEnvExample, ensureDir } from '../utils/files.js'
 import { version as cliVersion } from '../../package.json'
-import { getOptionalModules, resolveModules } from '../modules/registry.js'
+import { layoutAuthModule } from '../modules/layout-auth/index.js'
+import { layoutDashboardModule } from '../modules/layout-dashboard/index.js'
+import { layoutLandingModule } from '../modules/layout-landing/index.js'
+import {
+  getModule,
+  getOptionalModules,
+  resolveModules,
+  stripLayoutOnlyFromModuleSelection,
+} from '../modules/registry.js'
 import { getPreset } from '../utils/presets.js'
 import type { ProjectContext } from '../modules/types.js'
 
@@ -46,6 +54,7 @@ export async function runCreate(projectNameArg?: string, opts: CreateOptions = {
    */
   const nonInteractive = opts.yes === true
   intro(pc.bgCyan(pc.black(' project-gen ')))
+  requireBunForPackageOperations()
 
   // ── 1. Project name ──────────────────────────────────────────────────────
   let projectName: string
@@ -157,10 +166,89 @@ export async function runCreate(projectNameArg?: string, opts: CreateOptions = {
     selectedIds = selected as string[]
   }
 
-  // Resolve full module list (including auto-added dependencies)
+  const { ids: strippedModuleIds, stripped: strippedLayoutModules } =
+    stripLayoutOnlyFromModuleSelection(selectedIds)
+  selectedIds = strippedModuleIds
+  if (strippedLayoutModules.length > 0) {
+    note(
+      `These IDs are layout bundles, not feature modules — they were removed from your selection:\n${strippedLayoutModules.map((id) => `  • ${id}`).join('\n')}\n` +
+        `Use layout prompts (interactive) or ${pc.cyan('--layout landing,auth,dashboard')} instead.`,
+      'Layouts vs modules',
+    )
+  }
+
+  const invalidIds = selectedIds.filter((id) => !getModule(id))
+  if (invalidIds.length > 0) {
+    cancel(
+      `Unknown module IDs: ${invalidIds.join(', ')}.\nRun ${pc.cyan('project-gen list')} for valid options.`,
+    )
+    process.exit(1)
+  }
+
+  // ── 2b. Layout selection (before resolving modules so we can add password-reset) ──
+  let layouts: string[] = []
+  if (opts.layout !== undefined && opts.layout !== '') {
+    layouts = opts.layout.split(',').map((s) => s.trim()).filter(Boolean)
+    const validLayout = new Set(['landing', 'auth', 'dashboard'])
+    const bad = layouts.filter((l) => !validLayout.has(l))
+    if (bad.length > 0) {
+      note(
+        `Unknown layout names (ignored): ${bad.join(', ')}. Valid: ${pc.cyan('landing')}, ${pc.cyan('auth')}, ${pc.cyan('dashboard')}.`,
+        'Warning',
+      )
+      layouts = layouts.filter((l) => validLayout.has(l))
+    }
+  } else if (!nonInteractive) {
+    const addLanding = await confirm({
+      message: 'Add landing page (hero, features, CTA)?',
+      initialValue: false,
+    })
+    if (isCancel(addLanding)) { cancel('Cancelled.'); process.exit(0) }
+    if (addLanding) layouts.push('landing')
+
+    const hasAuth = selectedIds.includes('auth')
+    if (hasAuth) {
+      const addAuthPages = await confirm({
+        message: 'Add auth pages (login, register, forgot/reset-password, logout)?',
+        initialValue: false,
+      })
+      if (isCancel(addAuthPages)) { cancel('Cancelled.'); process.exit(0) }
+      if (addAuthPages) layouts.push('auth')
+    }
+
+    const addDashboard = await confirm({
+      message: 'Add dashboard layout (sidebar, header, placeholder)?',
+      initialValue: false,
+    })
+    if (isCancel(addDashboard)) { cancel('Cancelled.'); process.exit(0) }
+    if (addDashboard) layouts.push('dashboard')
+  }
+
+  if (layouts.includes('auth') && !selectedIds.includes('auth')) {
+    cancel(
+      `The ${pc.cyan('auth')} layout requires the ${pc.cyan('auth')} module.\n` +
+        `Include ${pc.cyan('auth')} in ${pc.cyan('--modules')} / your preset, or omit ${pc.cyan('auth')} from ${pc.cyan('--layout')}.`,
+    )
+    process.exit(1)
+  }
+
+  if (
+    layouts.includes('auth') &&
+    selectedIds.includes('auth') &&
+    !selectedIds.includes('password-reset')
+  ) {
+    selectedIds.push('password-reset')
+    note(
+      `Forgot/reset password pages need the ${pc.cyan('password-reset')} and ${pc.cyan('resend')} modules.\n` +
+        `They were added automatically. Set ${pc.cyan('RESEND_API_KEY')}, ${pc.cyan('EMAIL_FROM')}, and ${pc.cyan('NUXT_PUBLIC_APP_URL')} in .env after create.`,
+      'Password reset email',
+    )
+  }
+
+  const modulesPreResolve = [...selectedIds]
   const modules = resolveModules(selectedIds)
   const autoadded = modules
-    .filter((m) => !m.alwaysIncluded && !selectedIds.includes(m.id))
+    .filter((m) => !m.alwaysIncluded && !modulesPreResolve.includes(m.id))
     .map((m) => m.name)
 
   if (autoadded.length > 0) {
@@ -179,6 +267,11 @@ export async function runCreate(projectNameArg?: string, opts: CreateOptions = {
     dbName: projectName.toLowerCase().replace(/[^a-z0-9]/g, '_'),
     defaultLocale: 'en',
     locales: 'en,es',
+    layout: layouts.length > 0 ? layouts.join(',') : 'default',
+    hasLandingLayout: layouts.includes('landing') ? 'true' : '',
+    dashboardNavHome:
+      layouts.includes('landing') && layouts.includes('dashboard') ? '/dashboard' : '/',
+    layoutAuthSelected: layouts.includes('auth') ? '1' : '0',
   }
 
   const ctx: ProjectContext = {
@@ -196,37 +289,6 @@ export async function runCreate(projectNameArg?: string, opts: CreateOptions = {
     }
   }
 
-  // ── 3b. Layout selection (per-module confirms) ─────────────────────────────
-  let layouts: string[] = []
-  if (opts.layout !== undefined && opts.layout !== '') {
-    layouts = opts.layout.split(',').map((s) => s.trim()).filter(Boolean)
-  } else if (!nonInteractive) {
-    const addLanding = await confirm({
-      message: 'Add landing page (hero, features, CTA)?',
-      initialValue: false,
-    })
-    if (isCancel(addLanding)) { cancel('Cancelled.'); process.exit(0) }
-    if (addLanding) layouts.push('landing')
-
-    const hasAuth = modules.some((m) => m.id === 'auth')
-    if (hasAuth) {
-      const addAuthPages = await confirm({
-        message: 'Add auth pages (login, register, forgot-password)?',
-        initialValue: false,
-      })
-      if (isCancel(addAuthPages)) { cancel('Cancelled.'); process.exit(0) }
-      if (addAuthPages) layouts.push('auth')
-    }
-
-    const addDashboard = await confirm({
-      message: 'Add dashboard layout (sidebar, header, placeholder)?',
-      initialValue: false,
-    })
-    if (isCancel(addDashboard)) { cancel('Cancelled.'); process.exit(0) }
-    if (addDashboard) layouts.push('dashboard')
-  }
-  ctx.variables.layout = layouts.length > 0 ? layouts.join(',') : 'default'
-
   // ── 4. Git and env preferences ───────────────────────────────────────────
   let doGit: boolean
   if (opts.git !== undefined) {
@@ -243,6 +305,34 @@ export async function runCreate(projectNameArg?: string, opts: CreateOptions = {
   }
 
   const doEnv = opts.env !== false // default true; --no-env sets false
+
+  if (nonInteractive) {
+    if (!usingCurrentDir) {
+      if (existsSync(targetDir)) {
+        try {
+          if (readdirSync(targetDir).length > 0) {
+            cancel(
+              `Directory ${pc.yellow(targetDir)} already exists and is not empty.\n` +
+                `Delete it, choose another name, or run without ${pc.cyan('--yes')} to confirm overwriting.`,
+            )
+            process.exit(1)
+          }
+        } catch {
+          cancel(`Cannot read directory ${pc.yellow(targetDir)}.`)
+          process.exit(1)
+        }
+      }
+    } else if (
+      existsSync(join(targetDir, 'package.json')) ||
+      existsSync(join(targetDir, 'nuxt.config.ts'))
+    ) {
+      cancel(
+        `This folder already looks like a Nuxt project (${pc.cyan('package.json')} or ${pc.cyan('nuxt.config.ts')} is present).\n` +
+          `Run without ${pc.cyan('--yes')} to confirm overwriting, or scaffold in an empty directory.`,
+      )
+      process.exit(1)
+    }
+  }
 
   // ── 5. Confirm ───────────────────────────────────────────────────────────
   if (!nonInteractive) {
@@ -268,27 +358,52 @@ export async function runCreate(projectNameArg?: string, opts: CreateOptions = {
     }
   }
 
-  // Apply layouts in order: auth (adds pages) → landing → dashboard (last overwrites index.vue)
-  const layoutOrder = ['auth', 'landing', 'dashboard']
+  // Apply layouts in order: auth → landing → dashboard (dashboard may hoist home to / or keep /dashboard)
+  const layoutModules = {
+    auth: layoutAuthModule,
+    landing: layoutLandingModule,
+    dashboard: layoutDashboardModule,
+  } as const
+  const layoutOrder = ['auth', 'landing', 'dashboard'] as const
   for (const layout of layoutOrder) {
     if (layouts.includes(layout)) {
       s.message(`Applying ${layout} layout...`)
-      const layoutSrc = join(getTemplatesRoot(), 'layouts', layout)
-      if (existsSync(layoutSrc)) {
-        copyTemplateDir(layoutSrc, targetDir, ctx.variables)
+      try {
+        await layoutModules[layout].apply(ctx)
+      } catch (err) {
+        s.stop(pc.red(`Failed while applying layout: ${layout}`))
+        throw err
       }
     }
   }
 
   s.message('Installing dependencies...')
 
+  let installOk = true
+  let installError: string | null = null
   try {
     const allDeps = [...new Set(modules.flatMap((m) => m.deps ?? []))]
-    const allDevDeps = [...new Set([...modules.flatMap((m) => m.devDeps ?? []), '@types/node'])]
+    const allDevDeps = [
+      ...new Set([...modules.flatMap((m) => m.devDeps ?? []), '@types/node', 'bun-types']),
+    ]
     mergeDepsIntoPackageJson(targetDir, allDeps, allDevDeps)
     installDeps(targetDir)
-  } catch {
-    s.stop(pc.yellow('Could not run bun install automatically — run it manually.'))
+  } catch (e) {
+    installOk = false
+    installError = e instanceof Error ? e.message : String(e)
+  }
+
+  if (!installOk) {
+    note(
+      [
+        `${pc.yellow('bun install')} did not finish successfully.`,
+        '',
+        'Install manually after fixing the issue above:',
+        usingCurrentDir ? '  bun install' : `  cd ${projectName}\n  bun install`,
+        installError ? `\n${pc.dim(`(${installError})`)}` : '',
+      ].join('\n'),
+      'Action required',
+    )
   }
 
   // Git init and initial commit
@@ -296,7 +411,11 @@ export async function runCreate(projectNameArg?: string, opts: CreateOptions = {
     s.message('Initializing git...')
     const gitOk = initGit(targetDir)
     if (!gitOk) {
-      note('Could not run git init/commit — run manually if needed.', 'Warning')
+      note(
+        `Git could not create the initial commit (is ${pc.cyan('git')} installed? Is ${pc.cyan('user.name')} / ${pc.cyan('user.email')} set?).\n` +
+          'Run from the project folder:\n  git init && git add . && git commit -m "Initial commit"',
+        'Git',
+      )
     }
   }
 
@@ -306,7 +425,11 @@ export async function runCreate(projectNameArg?: string, opts: CreateOptions = {
     envCopied = copyEnvExample(targetDir)
   }
 
-  s.stop(pc.green('Done!'))
+  if (installOk) {
+    s.stop(pc.green('Done!'))
+  } else {
+    s.stop(pc.yellow('Scaffold finished with warnings'))
+  }
 
   // ── 7. Summary ───────────────────────────────────────────────────────────
   const moduleList = modules
@@ -328,7 +451,18 @@ export async function runCreate(projectNameArg?: string, opts: CreateOptions = {
     moduleNextSteps ? `\n${moduleNextSteps}` : '',
   ].filter(Boolean).join('\n')
 
+  if (nonInteractive && layouts.length === 0) {
+    note(
+      `No layouts were applied (${pc.cyan('--yes')} default). Add pages with ${pc.cyan('project-gen add')} or pass e.g. ${pc.cyan('--layout landing,dashboard')}.`,
+      'Tip',
+    )
+  }
+
   note(nextSteps, 'Done')
 
-  outro(pc.green(`Your Nuxt 4 project is ready!`))
+  outro(
+    installOk
+      ? pc.green('Your Nuxt 4 project is ready!')
+      : pc.yellow('Project files are in place — fix install, then run bun run dev.'),
+  )
 }

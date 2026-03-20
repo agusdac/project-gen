@@ -35,6 +35,7 @@ Optional modules (prompted at creation time, or added later):
 | `stripe`         | Stripe Checkout + webhooks for checkout.session.completed, subscriptions, invoices                                |
 | `cron`           | Nitro scheduled tasks (cleanup, digests) — cron expressions, Vercel/Cloudflare native support                    |
 
+At create time you can also add **layouts** (landing page, auth pages, dashboard). If `nuxt-ui` is among the selected modules, those layouts and pages are scaffolded with **Nuxt UI** (`UHeader`, `UDashboardGroup`, `UCard`, `UFormField`, etc.); otherwise they use plain Tailwind using the same tokens in `main.css`.
 
 ## Requirements
 

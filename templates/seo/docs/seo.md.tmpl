@@ -8,6 +8,9 @@ Technical SEO toolkit for Nuxt. Adds sitemap, robots.txt, Schema.org JSON-LD, an
 - **Robots.txt** — Auto-generated `/robots.txt` with sensible defaults. Blocks non-production from indexing; supports AI crawler rules.
 - **Schema.org JSON-LD** — Structured data for articles, products, organizations. Helps search engines understand your content.
 - **OG Images** — Dynamic Open Graph / Twitter card images for social sharing.
+
+The CLI adds **satori** and **@resvg/resvg-js** (used by **nuxt-og-image**, bundled with `@nuxtjs/seo`) and adjusts `postinstall` so `nuxt prepare` skips the interactive OG renderer wizard.
+
 - **Site config** — Central `site.url` and `site.name` used across all SEO modules.
 
 ## How to use

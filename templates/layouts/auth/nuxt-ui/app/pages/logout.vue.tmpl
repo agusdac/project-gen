@@ -1,0 +1,24 @@
+<script setup lang="ts">
+definePageMeta({
+  layout: 'auth',
+})
+
+const { logout } = useAuth()
+
+onMounted(async () => {
+  await logout()
+  await navigateTo('/login')
+})
+</script>
+
+<template>
+  <UCard :ui="{ body: 'p-8 sm:p-10 text-center' }">
+    <UIcon
+      name="i-lucide-loader-circle"
+      class="size-8 sm:size-10 text-primary animate-spin mx-auto mb-4"
+    />
+    <p class="text-muted text-sm sm:text-base">
+      Signing you out…
+    </p>
+  </UCard>
+</template>

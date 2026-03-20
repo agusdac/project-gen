@@ -1,0 +1,29 @@
+<script setup lang="ts">
+const props = defineProps<{
+  titleKey: string
+  descriptionKey: string
+  icon?: string
+}>()
+
+const { t } = useI18n()
+const title = computed(() => t(props.titleKey))
+const description = computed(() => t(props.descriptionKey))
+</script>
+
+<template>
+  <UCard :ui="{ body: 'p-4 sm:p-6' }">
+    <template #header>
+      <div class="flex items-center gap-2 min-w-0">
+        <UIcon
+          v-if="icon"
+          :name="icon"
+          class="size-5 sm:size-6 text-primary shrink-0"
+        />
+        <span class="font-semibold text-highlighted text-sm sm:text-base truncate">{{ title }}</span>
+      </div>
+    </template>
+    <p class="text-muted text-sm leading-relaxed">
+      {{ description }}
+    </p>
+  </UCard>
+</template>

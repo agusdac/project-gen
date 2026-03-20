@@ -1,0 +1,78 @@
+<script setup lang="ts">
+import type { ButtonProps } from '@nuxt/ui'
+
+definePageMeta({
+  layout: 'landing',
+})
+
+const heroLinks: ButtonProps[] = [
+  {
+    label: 'Get started',
+    to: '#cta',
+    trailingIcon: 'i-lucide-arrow-down',
+    size: 'lg',
+    class: 'w-full sm:w-auto justify-center',
+  },
+]
+
+const ctaLinks: ButtonProps[] = [
+  {
+    label: 'Go to app',
+    to: '/',
+    color: 'neutral',
+    size: 'lg',
+    class: 'w-full sm:w-auto justify-center',
+  },
+]
+</script>
+
+<template>
+  <div>
+    <!-- project-gen:layout-landing -->
+    <UPageHero
+      class="px-3 sm:px-4"
+      title="Build something amazing"
+      description="A modern starter template with Nuxt 4, Nuxt UI, and everything you need to ship fast."
+      :links="heroLinks"
+    />
+
+    <UContainer
+      id="features"
+      class="py-12 sm:py-16 lg:py-20"
+    >
+      <h3 class="text-lg sm:text-xl lg:text-2xl font-bold text-highlighted mb-8 sm:mb-10 lg:mb-12 text-center px-2">
+        Features
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
+        <ScaffoldFeatureHighlight
+          title="Fast"
+          description="Built on Nuxt 4 and Vite for the best developer experience."
+          icon="i-lucide-zap"
+        />
+        <ScaffoldFeatureHighlight
+          title="Modern"
+          description="Nuxt UI, Tailwind CSS 4, TypeScript, and Pinia out of the box."
+          icon="i-lucide-palette"
+        />
+        <ScaffoldFeatureHighlight
+          title="Flexible"
+          description="Add modules as you need them with project-gen."
+          icon="i-lucide-blocks"
+        />
+      </div>
+    </UContainer>
+
+    <UContainer
+      id="cta"
+      class="pb-12 sm:pb-16 lg:pb-20"
+    >
+      <UPageCTA
+        class="rounded-lg sm:rounded-xl"
+        title="Ready to get started?"
+        description="Run bun run dev and start building."
+        variant="solid"
+        :links="ctaLinks"
+      />
+    </UContainer>
+  </div>
+</template>

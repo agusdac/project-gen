@@ -1,0 +1,42 @@
+<script setup lang="ts">
+const { locale, locales, setLocale } = useI18n()
+
+type LocaleEntry = { code: string; name?: string }
+
+const localeList = computed(() => {
+  const raw = locales.value as LocaleEntry[] | string[]
+  return raw.map((entry) =>
+    typeof entry === 'string'
+      ? { code: entry, name: entry }
+      : { code: entry.code, name: entry.name ?? entry.code },
+  )
+})
+
+const items = computed(() => [
+  localeList.value.map((l) => ({
+    label: l.name,
+    onSelect() {
+      setLocale(l.code)
+    },
+  })),
+])
+
+const currentLabel = computed(() => {
+  const found = localeList.value.find((l) => l.code === locale.value)
+  return found?.name ?? locale.value
+})
+</script>
+
+<template>
+  <UDropdownMenu :items="items">
+    <UButton
+      color="neutral"
+      variant="ghost"
+      size="sm"
+      trailing-icon="i-lucide-languages"
+      :aria-label="$t('layout.language.choose')"
+    >
+      <span class="max-w-[6rem] truncate hidden sm:inline">{{ currentLabel }}</span>
+    </UButton>
+  </UDropdownMenu>
+</template>

@@ -57,6 +57,11 @@ describe('project-gen create (e2e)', () => {
     expect(pkg.devDependencies).toBeDefined()
     expect(pkg.devDependencies.tailwindcss).toBeDefined()
     expect(pkg.devDependencies['@tailwindcss/vite']).toBeDefined()
+    expect(pkg.devDependencies['vue-tsc']).toBeDefined()
+    expect(pkg.devDependencies['@types/node']).toBeDefined()
+    expect(pkg.devDependencies['bun-types']).toBeDefined()
+    expect(pkg.dependencies.nuxt).toMatch(/^\^?\d+\.\d+/)
+    expect(pkg.devDependencies.tailwindcss).toMatch(/^\^?\d+\.\d+/)
 
     expect(existsSync(join(projectDir, 'bun.lock'))).toBe(true)
     },

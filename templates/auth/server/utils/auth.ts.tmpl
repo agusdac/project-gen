@@ -1,3 +1,4 @@
+import argon2 from 'argon2'
 import { eq } from 'drizzle-orm'
 import { db } from '../db/client.js'
 import { sessions, users } from '../db/schema/index.js'
@@ -13,11 +14,15 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 const REFRESH_THRESHOLD_MS = SESSION_TTL_MS / 2
 
 export async function hashPassword(password: string): Promise<string> {
-  return Bun.password.hash(password)
+  return argon2.hash(password, { type: argon2.argon2id })
 }
 
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  return Bun.password.verify(password, hash)
+  try {
+    return await argon2.verify(hash, password)
+  } catch {
+    return false
+  }
 }
 
 export function generateToken(): string {

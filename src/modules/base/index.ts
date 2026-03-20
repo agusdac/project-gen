@@ -8,7 +8,7 @@ export const baseModule: Module = {
   description: 'Always included: Nuxt 4, Tailwind CSS 4, Pinia, README',
   alwaysIncluded: true,
   deps: ['nuxt', '@pinia/nuxt', 'pinia'],
-  devDeps: ['tailwindcss', '@tailwindcss/vite'],
+  devDeps: ['tailwindcss', '@tailwindcss/vite', 'vue-tsc'],
 
   async apply(ctx: ProjectContext) {
     const src = join(getTemplatesRoot(), 'base')

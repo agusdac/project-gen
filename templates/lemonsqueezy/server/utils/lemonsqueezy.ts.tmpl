@@ -1,17 +1,21 @@
-import { createClient } from '@lemonsqueezy/lemonsqueezy.js'
+import { lemonSqueezySetup } from '@lemonsqueezy/lemonsqueezy.js'
 
-const apiKey = process.env.LEMONSQUEEZY_API_KEY
-const storeId = process.env.LEMONSQUEEZY_STORE_ID
+let configured = false
 
-let client: ReturnType<typeof createClient> | null = null
-
-export function getLemonSqueezy() {
+/**
+ * Call once before any function from `@lemonsqueezy/lemonsqueezy.js` (e.g. `createCheckout`).
+ * Safe to call multiple times.
+ */
+export function prepareLemonSqueezy(): void {
+  if (configured) return
+  const apiKey = process.env.LEMONSQUEEZY_API_KEY
   if (!apiKey) throw new Error('LEMONSQUEEZY_API_KEY is not set')
-  if (!client) client = createClient(apiKey)
-  return client
+  lemonSqueezySetup({ apiKey })
+  configured = true
 }
 
 export function getStoreId(): string {
+  const storeId = process.env.LEMONSQUEEZY_STORE_ID
   if (!storeId) throw new Error('LEMONSQUEEZY_STORE_ID is not set')
   return storeId
 }

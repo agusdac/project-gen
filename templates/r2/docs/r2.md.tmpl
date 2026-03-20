@@ -1,0 +1,93 @@
+# Cloudflare R2 (S3-compatible storage)
+
+This project uses **Cloudflare R2** with the **AWS SDK for JavaScript** (`@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner`). R2 exposes an **S3-compatible API**, so the same client and pre-signing helpers work with a custom endpoint.
+
+## What the scaffold gives you
+
+| Piece | Purpose |
+|--------|--------|
+| [`server/utils/r2.ts`](../server/utils/r2.ts) | Builds a singleton `S3Client` targeting `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, reads credentials from env. |
+| [`server/api/upload.post.ts`](../server/api/upload.post.ts) | **`POST /api/upload`** — accepts `filename` and `contentType`, returns a **pre-signed `PUT` URL** and an object **`key`** so uploads go **directly to R2** (not through your server body). |
+
+Default bucket name is **`{{projectName}}`** if `R2_BUCKET_NAME` is unset.
+
+## Environment variables
+
+Add these to **`.env`** (see also `.env.example`):
+
+| Variable | Required | Description |
+|----------|-----------|---------------|
+| `CLOUDFLARE_ACCOUNT_ID` | Yes | Cloudflare account ID (subdomain in the R2 S3 API URL). |
+| `R2_ACCESS_KEY_ID` | Yes | R2 **S3 API** access key ID. |
+| `R2_SECRET_ACCESS_KEY` | Yes | R2 **S3 API** secret access key. |
+| `R2_BUCKET_NAME` | No | Bucket name; defaults to **`{{projectName}}`** in code. |
+
+## Cloudflare setup (dashboard)
+
+1. In **R2 → Create bucket** — note the bucket name (match `R2_BUCKET_NAME` if you set it).
+2. **R2 → Manage R2 API Tokens** — create a token with **Object Read & Write** (or tighter scope) for that bucket. This gives **Access Key ID** and **Secret Access Key** → map to `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`.
+3. Copy **Account ID** from the Cloudflare dashboard sidebar or R2 overview → `CLOUDFLARE_ACCOUNT_ID`.
+
+## How uploads work
+
+```mermaid
+sequenceDiagram
+  participant App as Your app (browser or server)
+  participant API as POST /api/upload
+  participant R2 as Cloudflare R2
+
+  App->>API: JSON { filename, contentType }
+  API->>API: PutObjectCommand + getSignedUrl (expires ~1h)
+  API->>App: { url, key }
+  App->>R2: PUT url (body = file bytes, Content-Type as signed)
+```
+
+1. **Request a URL**
+
+   ```http
+   POST /api/upload
+   Content-Type: application/json
+
+   { "filename": "photo.jpg", "contentType": "image/jpeg" }
+   ```
+
+2. **Response**
+
+   ```json
+   {
+     "url": "https://….r2.cloudflarestorage.com/…",
+     "key": "uploads/1730000000000-photo.jpg"
+   }
+   ```
+
+3. **Upload the file** — `PUT` the raw bytes to `url`. The **`Content-Type`** header must match what you sent to `/api/upload` (it is part of the signature).
+
+Example (browser):
+
+```ts
+const { url, key } = await $fetch('/api/upload', {
+  method: 'POST',
+  body: { filename: file.name, contentType: file.type || 'application/octet-stream' },
+})
+await fetch(url, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } })
+```
+
+## CORS (browser uploads)
+
+If users upload **from the browser** straight to R2, the bucket needs a **CORS policy** allowing your app’s origin, method **`PUT`**, and headers such as **`Content-Type`**. Configure this in the R2 bucket **Settings → CORS policy** (or via API). Without CORS, the browser will block the `PUT`.
+
+## Security
+
+- The sample **`POST /api/upload`** route is **not authenticated**. Anyone who can call it can obtain upload URLs. For production, protect it (e.g. session / API key / Nitro route rules) and optionally validate **`filename`** (strip `../`, restrict extensions).
+- Pre-signed URLs are **time-limited** (this scaffold uses **3600 seconds**). Adjust in [`upload.post.ts`](../server/api/upload.post.ts) if needed.
+- Prefer **least-privilege** R2 API tokens (single bucket, minimal permissions).
+
+## Local development
+
+Use real credentials against a dev bucket, or point env at a **separate test bucket**. For apps that only call **`/api/upload`** from localhost, you do not need CORS on R2; CORS matters when the **browser** talks to R2 directly.
+
+## Further reading
+
+- [R2 — S3 API compatibility](https://developers.cloudflare.com/r2/api/s3/api/)
+- [AWS `S3Client` configuration](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/configuring-the-sdk.html)
+- [Presigned URLs](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/s3-example-creating-buckets.html)

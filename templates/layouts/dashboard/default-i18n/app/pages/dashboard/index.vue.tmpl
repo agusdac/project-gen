@@ -1,0 +1,66 @@
+<script setup lang="ts">
+definePageMeta({
+  layout: 'dashboard',
+})
+</script>
+
+<template>
+  <div class="max-w-6xl">
+    <!-- project-gen:layout-dashboard-home -->
+    <div class="mb-8">
+      <h1 class="text-2xl md:text-3xl font-bold text-text tracking-tight">
+        {{ $t('layout.dashboard.home.title') }}
+      </h1>
+      <p class="mt-1.5 text-text-muted text-sm leading-relaxed">
+        {{ $t('layout.dashboard.home.subtitle') }}
+      </p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+      <div
+        class="group rounded-2xl border border-border bg-card p-6 transition-colors hover:border-violet-500/25"
+      >
+        <div
+          class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/15 text-base font-bold text-violet-600 dark:text-violet-400"
+        >
+          1
+        </div>
+        <h3 class="font-semibold text-text mb-2">
+          {{ $t('layout.dashboard.home.overview') }}
+        </h3>
+        <p class="text-text-muted text-sm leading-relaxed">
+          {{ $t('layout.dashboard.home.overviewHint') }}
+        </p>
+      </div>
+      <div
+        class="group rounded-2xl border border-border bg-card p-6 transition-colors hover:border-violet-500/25"
+      >
+        <div
+          class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/15 text-base font-bold text-violet-600 dark:text-violet-400"
+        >
+          2
+        </div>
+        <h3 class="font-semibold text-text mb-2">
+          {{ $t('layout.dashboard.home.activity') }}
+        </h3>
+        <p class="text-text-muted text-sm leading-relaxed">
+          {{ $t('layout.dashboard.home.activityHint') }}
+        </p>
+      </div>
+      <div
+        class="group rounded-2xl border border-border bg-card p-6 transition-colors hover:border-violet-500/25 sm:col-span-2 lg:col-span-1"
+      >
+        <div
+          class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/15 text-base font-bold text-violet-600 dark:text-violet-400"
+        >
+          3
+        </div>
+        <h3 class="font-semibold text-text mb-2">
+          {{ $t('layout.dashboard.home.quickActions') }}
+        </h3>
+        <p class="text-text-muted text-sm leading-relaxed">
+          {{ $t('layout.dashboard.home.quickActionsHint') }}
+        </p>
+      </div>
+    </div>
+  </div>
+</template>

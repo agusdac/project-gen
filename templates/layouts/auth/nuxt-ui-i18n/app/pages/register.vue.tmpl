@@ -1,0 +1,110 @@
+<script setup lang="ts">
+definePageMeta({
+  layout: 'auth',
+})
+const router = useRouter()
+const { register: doRegister, user, pending } = useAuth()
+const email = ref('')
+const password = ref('')
+const showPassword = ref(false)
+
+watch(user, (u) => {
+  if (u) router.push('/')
+}, { immediate: true })
+
+async function register() {
+  const err = await doRegister(email.value, password.value)
+  if (err) {
+    console.error(err)
+  }
+}
+
+const ctaClass =
+  '!bg-neutral-900 hover:!bg-neutral-800 !text-white dark:!bg-white dark:hover:!bg-neutral-100 dark:!text-neutral-900'
+</script>
+
+<template>
+  <div>
+    <!-- project-gen:layout-auth -->
+    <div class="mb-8 space-y-1">
+      <h2 class="text-2xl font-semibold text-highlighted tracking-tight">
+        {{ $t('layout.auth.register.title') }}
+      </h2>
+      <p class="text-sm text-muted">
+        {{ $t('layout.auth.register.subtitle') }}
+      </p>
+    </div>
+
+    <form
+      class="space-y-5"
+      @submit.prevent="register"
+    >
+      <UFormField
+        :label="$t('layout.auth.email')"
+        name="email"
+        required
+      >
+        <UInput
+          v-model="email"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          size="lg"
+          class="w-full"
+        />
+      </UFormField>
+
+      <UFormField
+        :label="$t('layout.auth.password')"
+        name="password"
+        :hint="$t('layout.auth.register.passwordHint')"
+        required
+      >
+        <UInput
+          v-model="password"
+          :type="showPassword ? 'text' : 'password'"
+          autocomplete="new-password"
+          placeholder="••••••••"
+          minlength="8"
+          size="lg"
+          class="w-full"
+          :ui="{ trailing: 'pe-1' }"
+        >
+          <template #trailing>
+            <UButton
+              type="button"
+              color="neutral"
+              variant="ghost"
+              square
+              size="sm"
+              :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+              :aria-label="showPassword ? $t('layout.auth.hidePassword') : $t('layout.auth.showPassword')"
+              @click="showPassword = !showPassword"
+            />
+          </template>
+        </UInput>
+      </UFormField>
+
+      <UButton
+        type="submit"
+        block
+        size="lg"
+        color="neutral"
+        :class="ctaClass"
+        :loading="pending"
+      >
+        {{ pending ? $t('layout.auth.register.submitting') : $t('layout.auth.register.submit') }}
+      </UButton>
+    </form>
+
+    <p class="mt-8 text-center text-sm text-muted">
+      {{ $t('layout.auth.register.hasAccount') }}
+      <ULink
+        to="/login"
+        class="font-semibold text-primary"
+      >
+        {{ $t('layout.auth.register.signIn') }}
+      </ULink>
+    </p>
+  </div>
+</template>
