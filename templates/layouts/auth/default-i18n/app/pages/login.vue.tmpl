@@ -9,18 +9,15 @@ const password = ref('')
 const showPassword = ref(false)
 
 watch(user, (u) => {
-  if (u) router.push('/')
+  if (u) router.push('/dashboard')
 }, { immediate: true })
 
 async function login() {
-  const err = await doLogin(email.value, password.value)
-  if (err) {
-    console.error(err)
-  }
+  await doLogin(email.value, password.value)
 }
 
 const fieldClass =
-  'w-full px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-100/80 dark:bg-zinc-900 text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-violet-500/35 focus:border-violet-500 transition'
+  'w-full px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-100/80 dark:bg-zinc-900 text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/40 focus:border-zinc-400 dark:focus:border-zinc-500 transition'
 </script>
 
 <template>
@@ -117,7 +114,7 @@ const fieldClass =
       <div class="flex justify-end -mt-1">
         <NuxtLink
           to="/forgot-password"
-          class="text-sm font-medium text-violet-600 dark:text-violet-400 hover:underline"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:underline"
         >
           {{ $t('layout.auth.login.forgot') }}
         </NuxtLink>
@@ -136,7 +133,7 @@ const fieldClass =
       {{ $t('layout.auth.login.noAccount') }}
       <NuxtLink
         to="/register"
-        class="font-semibold text-violet-600 dark:text-violet-400 hover:underline"
+        class="font-semibold text-zinc-700 dark:text-zinc-300 hover:underline"
       >
         {{ $t('layout.auth.login.signUp') }}
       </NuxtLink>

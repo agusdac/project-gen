@@ -133,6 +133,11 @@ describe('isModuleLikelyInstalled', () => {
     expect(isModuleLikelyInstalled('docker', tempDir)).toBe(true)
   })
 
+  it('detects docker via docker-compose.dev.yml', () => {
+    writeFileSync(join(tempDir, 'docker-compose.dev.yml'), '', 'utf-8')
+    expect(isModuleLikelyInstalled('docker', tempDir)).toBe(true)
+  })
+
   it('detects i18n via i18n/i18n.config.ts', () => {
     ensureDir(join(tempDir, 'i18n'))
     writeFileSync(join(tempDir, 'i18n', 'i18n.config.ts'), '', 'utf-8')

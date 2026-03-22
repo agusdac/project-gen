@@ -6,10 +6,12 @@ export const dockerModule: Module = {
   category: 'Infra',
   id: 'docker',
   name: 'Docker + GitHub Actions',
-  description: 'Dockerfile, docker-compose.yml (conditionally includes Postgres/Redis), and a GitHub Actions deploy workflow',
+  description:
+    'Dockerfile, docker-compose.yml (production), docker-compose.dev.yml (local dev + hot reload), conditionally Postgres/Redis, and a GitHub Actions deploy workflow',
   deps: [],
   devDeps: [],
-  nextSteps: 'Configure DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY in GitHub repository secrets.',
+  nextSteps:
+    'Production: set DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY in GitHub secrets. Local dev in Docker: docker compose -f docker-compose.dev.yml up.',
 
   async apply(ctx: ProjectContext) {
     const hasDrizzle = ctx.selectedModules.includes('drizzle')
@@ -28,11 +30,18 @@ export const dockerModule: Module = {
     // Post-process docker-compose.yml to strip Handlebars-like conditional blocks
     // Our template uses {{#if key}}...{{/if}} which we resolve here since we're
     // not using a full Handlebars engine.
+    const flags = { hasDrizzle, hasRedis }
+
     const composePath = join(ctx.targetDir, 'docker-compose.yml')
     const raw = readFile(composePath)
     if (raw) {
-      const resolved = resolveConditionalBlocks(raw, { hasDrizzle, hasRedis })
-      writeFile(composePath, resolved)
+      writeFile(composePath, resolveConditionalBlocks(raw, flags))
+    }
+
+    const composeDevPath = join(ctx.targetDir, 'docker-compose.dev.yml')
+    const rawDev = readFile(composeDevPath)
+    if (rawDev) {
+      writeFile(composeDevPath, resolveConditionalBlocks(rawDev, flags))
     }
 
     const workflowPath = join(ctx.targetDir, '.github', 'workflows', 'deploy.yml')

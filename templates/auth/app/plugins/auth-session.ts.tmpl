@@ -1,0 +1,9 @@
+export default defineNuxtPlugin({
+  name: 'auth-session',
+  enforce: 'pre',
+  async setup() {
+    const { fetchUser, user } = useAuth()
+    if (import.meta.client && user.value !== null) return
+    await fetchUser()
+  },
+})

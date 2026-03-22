@@ -63,9 +63,28 @@ describe('authModule', () => {
     expect(existsSync(join(tempDir, 'app', 'composables', 'useAuth.ts'))).toBe(true)
   })
 
-  it('apply() creates app/stores/auth.ts', async () => {
+  it('apply() creates app/composables/useAppToast.ts and app/utils/fetch-error.ts', async () => {
     await authModule.apply(makeCtx())
-    expect(existsSync(join(tempDir, 'app', 'stores', 'auth.ts'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app', 'composables', 'useAppToast.ts'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app', 'utils', 'fetch-error.ts'))).toBe(true)
+    expect(existsSync(join(tempDir, 'app', 'components', 'AuthToastHost.vue'))).toBe(true)
+    const toastSrc = readFileSync(join(tempDir, 'app', 'composables', 'useAppToast.ts'), 'utf-8')
+    expect(toastSrc).toContain('useState')
+    expect(toastSrc).not.toContain('useToast')
+  })
+
+  it('apply() uses Nuxt UI toast implementation when nuxt-ui is selected', async () => {
+    await authModule.apply(
+      makeCtx({ selectedModules: ['base', 'drizzle', 'auth', 'nuxt-ui'] }),
+    )
+    const toastSrc = readFileSync(join(tempDir, 'app', 'composables', 'useAppToast.ts'), 'utf-8')
+    expect(toastSrc).toContain('useToast')
+    expect(toastSrc).not.toContain('TOAST_STATE_KEY')
+  })
+
+  it('apply() creates app/plugins/auth-session.ts', async () => {
+    await authModule.apply(makeCtx())
+    expect(existsSync(join(tempDir, 'app', 'plugins', 'auth-session.ts'))).toBe(true)
   })
 
   it('apply() creates server/db/schema/users.ts', async () => {

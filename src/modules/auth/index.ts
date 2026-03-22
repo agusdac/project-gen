@@ -1,7 +1,7 @@
 import { join } from 'pathe'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import type { Module, ProjectContext } from '../types.js'
-import { copyTemplateDir, getTemplatesRoot } from '../../utils/files.js'
+import { copyTemplateDir, getTemplatesRoot, writeFile } from '../../utils/files.js'
 import { appendEnvExample } from '../../utils/nuxt-config.js'
 
 function hasSchemaExport(source: string, specifier: string): boolean {
@@ -24,6 +24,12 @@ export const authModule: Module = {
   async apply(ctx: ProjectContext) {
     const src = join(getTemplatesRoot(), 'auth')
     copyTemplateDir(src, ctx.targetDir, ctx.variables)
+
+    if (ctx.selectedModules.includes('nuxt-ui')) {
+      const nuxtUiToastPath = join(getTemplatesRoot(), 'partials', 'auth', 'useAppToast.nuxt-ui.ts')
+      const nuxtUiToast = readFileSync(nuxtUiToastPath, 'utf-8')
+      writeFile(join(ctx.targetDir, 'app', 'composables', 'useAppToast.ts'), nuxtUiToast)
+    }
 
     // Append auth table exports to the existing drizzle schema index without
     // overwriting it (avoids losing user-added table exports)

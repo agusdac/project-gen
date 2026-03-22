@@ -4,9 +4,10 @@
     <header class="container mx-auto px-4 py-6 flex justify-between items-center gap-4 shrink-0">
       <NuxtLink to="/" class="text-xl font-bold text-text shrink-0">{{projectName}}</NuxtLink>
       <div class="flex items-center gap-4">
-        <nav class="space-x-4">
+        <nav class="space-x-4 flex items-center">
           <a href="#features" class="text-text-muted hover:text-text">{{ $t('layout.landing.nav.features') }}</a>
           <a href="#cta" class="text-text-muted hover:text-text">{{ $t('layout.landing.nav.getStarted') }}</a>
+          <NuxtLink to="/login" class="text-text-muted hover:text-text font-medium">{{ $t('layout.landing.nav.logIn') }}</NuxtLink>
         </nav>
         <LayoutLanguageSwitcher />
       </div>

@@ -54,7 +54,7 @@ export function isModuleLikelyInstalled(moduleId: string, dir: string): boolean 
     drizzle: ['drizzle.config.ts', 'server/db/client.ts'],
     auth: ['server/utils/auth.ts'],
     r2: ['server/utils/r2.ts'],
-    docker: ['Dockerfile', 'docker-compose.yml'],
+    docker: ['Dockerfile', 'docker-compose.yml', 'docker-compose.dev.yml'],
     i18n: ['i18n/i18n.config.ts', 'i18n/lang'],
     resend: ['server/utils/email.ts'],
     sentry: ['sentry.client.config.ts'],

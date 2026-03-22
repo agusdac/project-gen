@@ -9,14 +9,11 @@ const password = ref('')
 const showPassword = ref(false)
 
 watch(user, (u) => {
-  if (u) router.push('/')
+  if (u) router.push('/dashboard')
 }, { immediate: true })
 
 async function login() {
-  const err = await doLogin(email.value, password.value)
-  if (err) {
-    console.error(err)
-  }
+  await doLogin(email.value, password.value)
 }
 
 const ctaClass =
@@ -87,7 +84,7 @@ const ctaClass =
         <UButton
           to="/forgot-password"
           variant="link"
-          color="primary"
+          color="neutral"
           size="sm"
           class="px-0 font-medium"
         >
@@ -111,7 +108,7 @@ const ctaClass =
       {{ $t('layout.auth.login.noAccount') }}
       <ULink
         to="/register"
-        class="font-semibold text-primary"
+        class="font-semibold text-highlighted"
       >
         {{ $t('layout.auth.login.signUp') }}
       </ULink>

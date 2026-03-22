@@ -9,14 +9,11 @@ const password = ref('')
 const showPassword = ref(false)
 
 watch(user, (u) => {
-  if (u) router.push('/')
+  if (u) router.push('/dashboard')
 }, { immediate: true })
 
 async function register() {
-  const err = await doRegister(email.value, password.value)
-  if (err) {
-    console.error(err)
-  }
+  await doRegister(email.value, password.value)
 }
 
 const ctaClass =
@@ -101,7 +98,7 @@ const ctaClass =
       Already have an account?
       <ULink
         to="/login"
-        class="font-semibold text-primary"
+        class="font-semibold text-highlighted"
       >
         Sign in
       </ULink>

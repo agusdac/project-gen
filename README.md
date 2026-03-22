@@ -20,7 +20,7 @@ Optional modules (prompted at creation time, or added later):
 | `drizzle`        | PostgreSQL + Drizzle ORM (schema, migrations, pg Pool client, db:generate/migrate/push scripts)                   |
 | `auth`           | Session-based auth (users/sessions tables, login/register/logout API, `useAuth` composable) — requires `drizzle`  |
 | `r2`             | Cloudflare R2 file storage (pre-signed upload URLs via `@aws-sdk`)                                                |
-| `docker`         | `Dockerfile`, `docker-compose.yml` (conditionally includes Postgres/Redis), GitHub Actions deploy workflow        |
+| `docker`         | `Dockerfile`, `docker-compose.yml` (production), `docker-compose.dev.yml` (dev / hot reload), optional Postgres/Redis, GitHub Actions deploy workflow |
 | `i18n`           | `@nuxtjs/i18n` with TypeScript locale files under `i18n/lang/`, async glob loading, and `useTypedI18n` composable |
 | `redis`          | Redis-backed Nitro storage (`useStorage('cache')`) — env: REDIS_HOST, REDIS_PORT                                  |
 | `nuxt-ui`        | `@nuxt/ui` component library                                                                                      |
@@ -129,7 +129,8 @@ my-app/
 ├── tailwind.config.ts
 ├── drizzle.config.ts       # added by drizzle module
 ├── Dockerfile              # added by docker module
-├── docker-compose.yml      # added by docker module
+├── docker-compose.yml      # added by docker module (production-style app image)
+├── docker-compose.dev.yml  # added by docker module (local dev, bind-mount + nuxt dev)
 ├── .env.example
 ├── .gitignore
 └── README.md

@@ -1,3 +1,5 @@
+import { getFetchErrorMessage } from '../utils/fetch-error'
+
 interface AuthUser {
   id: number
   email: string
@@ -6,36 +8,66 @@ interface AuthUser {
 
 export function useAuth() {
   const user = useState<AuthUser | null>('auth.user', () => null)
+  const pending = ref(false)
+  const requestFetch = useRequestFetch()
 
   async function fetchUser() {
     try {
-      user.value = await $fetch<AuthUser>('/api/auth/me')
+      user.value = await requestFetch<AuthUser>('/api/auth/me')
     } catch {
       user.value = null
     }
   }
 
   async function login(email: string, password: string) {
-    user.value = await $fetch<AuthUser>('/api/auth/login', {
-      method: 'POST',
-      body: { email, password },
-    })
+    pending.value = true
+    try {
+      user.value = await requestFetch<AuthUser>('/api/auth/login', {
+        method: 'POST',
+        body: { email, password },
+      })
+      await navigateTo('/dashboard')
+    } catch (e: unknown) {
+      user.value = null
+      const msg = getFetchErrorMessage(e, 'Could not sign in. Check your credentials.')
+      if (import.meta.client) useAppToast().addError(msg)
+    } finally {
+      pending.value = false
+    }
   }
 
   async function register(email: string, password: string, name?: string) {
-    user.value = await $fetch<AuthUser>('/api/auth/register', {
-      method: 'POST',
-      body: { email, password, name },
-    })
+    pending.value = true
+    try {
+      user.value = await requestFetch<AuthUser>('/api/auth/register', {
+        method: 'POST',
+        body: { email, password, name },
+      })
+      await navigateTo('/dashboard')
+    } catch (e: unknown) {
+      user.value = null
+      const msg = getFetchErrorMessage(e, 'Could not create your account.')
+      if (import.meta.client) useAppToast().addError(msg)
+    } finally {
+      pending.value = false
+    }
   }
 
   async function logout() {
-    await $fetch('/api/auth/logout', { method: 'POST' })
+    await requestFetch('/api/auth/logout', { method: 'POST' })
     user.value = null
     await navigateTo('/')
   }
 
   const isLoggedIn = computed(() => user.value !== null)
 
-  return { user: readonly(user), isLoggedIn, fetchUser, login, register, logout }
+  return {
+    user: readonly(user),
+    pending: readonly(pending),
+    isLoggedIn,
+    fetchUser,
+    login,
+    register,
+    logout,
+  }
 }

@@ -43,7 +43,8 @@ export const nuxtUiModule: Module = {
   category: 'UI',
   description: 'Nuxt UI component library (built on top of Tailwind CSS and Radix)',
   deps: ['@nuxt/ui'],
-  devDeps: [],
+  /** Local Lucide metadata for `i-lucide-*` icons; avoids @nuxt/icon install warnings at dev startup. */
+  devDeps: ['@iconify-json/lucide'],
   nextSteps:
     'Browse the component library at https://ui.nuxt.com and start using components.\n' +
     'main.css includes @import "@nuxt/ui"; app.vue wraps the app with <UApp>.',

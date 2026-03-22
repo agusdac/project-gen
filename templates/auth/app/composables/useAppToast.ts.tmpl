@@ -1,0 +1,27 @@
+type ToastItem = { id: number; message: string; kind: 'error' | 'success' }
+
+const TOAST_STATE_KEY = 'project-gen.auth-toasts'
+
+export function useAppToast() {
+  const toasts = useState<ToastItem[]>(TOAST_STATE_KEY, () => [])
+
+  function dismiss(id: number) {
+    toasts.value = toasts.value.filter((t) => t.id !== id)
+  }
+
+  function addError(message: string) {
+    if (import.meta.server) return
+    const id = Date.now()
+    toasts.value = [...toasts.value, { id, message, kind: 'error' }]
+    window.setTimeout(() => dismiss(id), 6000)
+  }
+
+  function addSuccess(message: string) {
+    if (import.meta.server) return
+    const id = Date.now()
+    toasts.value = [...toasts.value, { id, message, kind: 'success' }]
+    window.setTimeout(() => dismiss(id), 4000)
+  }
+
+  return { toasts, addError, addSuccess, dismiss }
+}

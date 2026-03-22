@@ -74,5 +74,5 @@ export function setSessionCookie(event: H3Event, token: string): void {
 }
 
 export function clearSessionCookie(event: H3Event): void {
-  deleteCookie(event, SESSION_COOKIE)
+  deleteCookie(event, SESSION_COOKIE, { path: '/' })
 }

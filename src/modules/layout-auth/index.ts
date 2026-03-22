@@ -13,7 +13,7 @@ export const layoutAuthModule: Module = {
   deps: [],
   devDeps: [],
   nextSteps:
-    'Auth pages are under app/pages with the auth layout. Configure Resend + .env (RESEND_API_KEY, EMAIL_FROM, NUXT_PUBLIC_APP_URL), run db:generate && db:migrate for password_reset_tokens, then use useAuth() and auth middleware as needed.',
+    'Auth pages are under app/pages with the auth layout. Successful login/register redirects to /dashboard — add the Dashboard layout module so that route exists. Configure Resend + .env (RESEND_API_KEY, EMAIL_FROM, NUXT_PUBLIC_APP_URL), run db:generate && db:migrate for password_reset_tokens, then use useAuth() and auth middleware as needed.',
 
   async apply(ctx: ProjectContext) {
     copyTemplateDir(getLayoutTemplatesPath('auth', ctx), ctx.targetDir, ctx.variables)
